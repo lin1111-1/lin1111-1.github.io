@@ -20,3 +20,13 @@ button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;w
   #tabs {flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:100%}
   #tabs .tab {flex:0 0 auto}
 }
+.signal-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.signal-card {padding:16px;border:1px solid #dce5ed;border-radius:12px;background:#f9fbfd;min-width:0}
+.signal-card h3 {margin:0 0 6px;font-size:1.08rem}
+.signal-card p {margin:0 0 8px}
+.signal-list {margin:10px 0 0;padding:0;list-style:none}
+.signal-list li {padding:10px 0;border-top:1px solid #e2e9f0}
+.signal-meta {display:block;color:#536479;font-size:.8rem;margin-bottom:4px;overflow-wrap:anywhere}
+.signal-title {color:#194d77;display:block;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
+.signal-more {padding:.45rem .8rem;border:1px solid #bfccd9;border-radius:6px;background:#fff;color:#194d77;cursor:pointer}
+@media(max-width:680px){.signal-grid {grid-template-columns:1fr}.signal-card {padding:13px}}

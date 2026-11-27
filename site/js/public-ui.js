@@ -4,6 +4,14 @@
   const tabs = [...document.querySelectorAll('#tabs .tab')];
   let active, generation = 0;
   let news = [], commodities, stockRows = [], currentStockMarket = '', quoteBusy = false;
+  let signalsPending, signalsRendered;
+  const signalGroups = [
+    ['companies','上市公司买卖股票','关注公司回购、控股股东及高管增减持的计划和落地进度。'],
+    ['petrochina','中国石油','关注中国石油集团对上市公司的 A/H 股增减持，以及公司分红和业绩。'],
+    ['huijin','中央汇金','关注银行等权重股的权益变化、宽基 ETF 披露及稳市表态。'],
+    ['social','全国社保基金','关注理事会投资动态、年度报告，以及媒体报道中的持仓线索。']
+  ];
+  const signalExpanded = new Set();
   const edited = new Set();
 
   function node(tag, text, cls) {
@@ -18,6 +26,60 @@
     const data = await response.json();
     if (!data || data.ok === false) throw Error(data?.message || '暂无已发布数据');
     return data;
+  }
+  function renderSignals(data) {
+    const cards = signalGroups.map(([group,heading,focus]) => {
+      const reading = data.groups[group] || {};
+      const card = node('article',null,'signal-card');
+      card.append(node('h3',heading),node('p',focus,'note'));
+      const checked = reading.checked ? reading.checked.slice(0,16).replace('T',' ') : '';
+      card.append(node('small',checked ? (reading.state === 'fresh' ? '已检查 ' : '最近成功检查 ') + checked + ' 北京时间' :
+        '公开披露更新待确认','signal-meta'));
+      const items = Array.isArray(reading.items) ? reading.items : [];
+      if (!items.length) card.append(node('p','本轮未找到符合口径的消息。','note'));
+      const list = node('ul',null,'signal-list');
+      for (const entry of items.slice(0,signalExpanded.has(group) ? items.length : 5)) {
+        const li = node('li'), title = node('a',entry.title, 'signal-title');
+        const url = new URL(entry.url);
+        const sources = ['static.cninfo.com.cn','www.ssf.gov.cn','www.cls.cn','jrj.sh.gov.cn','www.csrc.gov.cn'];
+        if (url.protocol !== 'https:' || !sources.includes(url.hostname)) continue;
+        title.href = url.href;
+        title.target = '_blank';
+        title.rel = 'noopener noreferrer';
+        li.append(node('span',[entry.date,entry.kind,entry.issuer,entry.source].filter(Boolean).join(' · '),'signal-meta'),title);
+        list.append(li);
+      }
+      card.append(list);
+      if (items.length > 5) {
+        const toggle = node('button',signalExpanded.has(group) ? '收起' : '查看更多','signal-more');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-expanded',String(signalExpanded.has(group)));
+        toggle.onclick = () => {
+          if (!signalExpanded.delete(group)) signalExpanded.add(group);
+          renderSignals(data);
+          id('signalGroups').querySelector('[data-group="'+group+'"] .signal-more')?.focus();
+        };
+        card.dataset.group = group;
+        card.append(toggle);
+      }
+      return card;
+    });
+    id('signalGroups').replaceChildren(...cards);
+  }
+  async function refreshSignals() {
+    if (signalsPending) return signalsPending;
+    signalsPending = (async () => {
+      try {
+        const data = await json('/api/market/signals');
+        const serialized = JSON.stringify(data.groups);
+        if (serialized !== signalsRendered) { renderSignals(data); signalsRendered = serialized; }
+        id('signalStatus').textContent = '自动检查更新 · 北京时间';
+      } catch (error) {
+        id('signalStatus').textContent = signalsRendered ? '本次检查失败，显示最近取得的消息。' : '暂未取得最新消息，请稍后刷新。';
+        throw error;
+      } finally { signalsPending = null; }
+    })();
+    return signalsPending;
   }
   function table(target, headings, rows) {
     const grid = node('table');
@@ -133,7 +195,8 @@
         call('loadMarketIndustry', null, true); jobs.push(rescue());
       } else if (current === 's15') {
         for (const name of ['loadMarketEvents','loadBondEquity','loadResearchCards']) call(name,true);
-      } else if (current === 's11') call('loadInsiderReduceView',true);
+      } else if (current === 'signals') jobs.push(refreshSignals());
+      else if (current === 's11') call('loadInsiderReduceView',true);
       else if (current === 's12') call('loadIndustryEtfView',true);
       else if (current === 's16') call('loadMacroView',true);
       else if (current === 's9') jobs.push(rescue());
