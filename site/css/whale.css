@@ -1,0 +1,15 @@
+body{margin:0;background:#f3f6fb;color:#20344a;font:15px/1.55 system-ui,sans-serif}
+.whale-detail{max-width:1180px;margin:auto;padding:18px 14px 40px}
+.whale-detail header{background:#213d63;color:white;padding:20px 24px;border-radius:12px;margin-bottom:16px}
+.whale-detail h1{font-size:clamp(24px,4vw,33px);margin:.2em 0}
+.whale-detail h2{font-size:19px;color:#233e65;margin:.25em 0}
+.whale-detail header a{color:#d6e9ff}.whale-detail p{margin:7px 0}
+.whale-detail .card{margin-bottom:14px;padding:18px;background:white;border:1px solid #dce4eb;border-radius:10px}
+.wh-tools,.wh-stats{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.wh-tools{justify-content:space-between}
+.wh-stats>div{flex:1;min-width:110px;background:#f3f6f9;border-radius:8px;padding:10px}.wh-stats b{display:block;color:#254975;font-size:21px}
+.whale-detail button,.whale-detail select{padding:5px 10px;border-radius:5px;border:1px solid #b6c4d4;background:white;color:#1e3a60;cursor:pointer}
+.wh-scroll{overflow-x:auto}.whale-detail table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.whale-detail th,.whale-detail td{padding:7px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid #e1e8ed}
+.whale-detail th:nth-child(-n+2),.whale-detail td:nth-child(-n+2){text-align:left}
+.whale-detail th{color:#51677f}.whale-detail small{display:block;color:#627184}
+#whPlot svg{width:100%;max-height:300px}.whale-detail #whStatus,.whale-detail #whPlotInfo{color:#5b6b79;font-size:13px}

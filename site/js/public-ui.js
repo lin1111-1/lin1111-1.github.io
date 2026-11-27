@@ -1,0 +1,180 @@
+(() => {
+  'use strict';
+  const id = key => document.getElementById(key);
+  const tabs = [...document.querySelectorAll('#tabs .tab')];
+  let active, generation = 0;
+  let news = [], commodities, stockRows = [], currentStockMarket = '', quoteBusy = false;
+  const edited = new Set();
+
+  function node(tag, text, cls) {
+    const element = document.createElement(tag);
+    if (text != null) element.textContent = text;
+    if (cls) element.className = cls;
+    return element;
+  }
+  async function json(url) {
+    const response = await window.publicMarketFetch(url, {cache:'no-store', credentials:'omit'});
+    if (!response.ok) throw Error('公开数据暂不可用');
+    const data = await response.json();
+    if (!data || data.ok === false) throw Error(data?.message || '暂无已发布数据');
+    return data;
+  }
+  function table(target, headings, rows) {
+    const grid = node('table');
+    const header = grid.createTHead().insertRow();
+    headings.forEach(label => header.append(node('th', label)));
+    const body = grid.createTBody();
+    rows.forEach(row => {
+      const line = body.insertRow();
+      row.forEach(value => { line.insertCell().textContent = value ?? '—'; });
+    });
+    target.replaceChildren(rows.length ? grid : node('p', '暂无符合条件的公开数据。', 'note'));
+  }
+  async function rescue() {
+    try {
+      const data = await json('/api/rescue');
+      const steps = data.steps || [], frames = data.framework || [];
+      const position = data.consensus?.step ?? data.current_step;
+      const current = frames.find(x => x.step === position);
+      const label = current ? '第' + position + '步 · ' + current.name : '尚未发布当前步骤';
+      id('rescueMiniStatus').textContent = id('rescueUpdated').textContent = '研判更新 ' + (data.updated || '—');
+      id('rescueMiniBody').replaceChildren(node('strong', label));
+      id('rescueOverall').textContent = data.overall || label;
+      id('rescueConsensus').textContent = data.consensus?.samples
+        ? '最近 ' + data.consensus.samples + ' 次研判的共识 · ' + label : label;
+      id('rescueSteps').replaceChildren(...frames.map(frame => {
+        const step = steps.find(x => x.step === frame.step) || {};
+        const box = node('article', null, 'card');
+        box.append(node('h3', frame.step + ' · ' + frame.name + '　' + (step.status || '')), node('p', frame.desc), node('p', step.evidence));
+        return box;
+      }));
+      const items = data.news || data.evidence_news || [];
+      id('rescueNews').replaceChildren(...items.map(item => node('p', [item.dt,item.title,item.brief].filter(Boolean).join('　'))));
+      if (!items.length) id('rescueNews').textContent = '暂无已发布的佐证新闻。';
+    } catch {
+      for (const key of ['rescueMiniStatus','rescueUpdated']) id(key).textContent = '暂未取得研判更新';
+      if (!id('rescueOverall').textContent) id('rescueMiniBody').textContent = '暂无已发布的数据。';
+    }
+  }
+  function renderNews() {
+    const query = id('newsQuery').value.trim();
+    const rows = news.filter(x => (!id('newsKey').checked || ['A','B'].includes(x.level)) &&
+      (!query || [x.title,x.brief,x.content].some(v => v?.includes(query))));
+    id('publicNews').replaceChildren(...rows.slice(0,200).map(x => {
+      const article = node('article', null, 'public-news-item');
+      article.append(node('small', [x.dt || x.time, x.level].filter(Boolean).join('　')), node('h3', x.title), node('p', x.brief || x.content));
+      return article;
+    }));
+    if (!rows.length) id('publicNews').textContent = '暂无匹配电报。';
+  }
+  async function refreshNews() {
+    const data = await json('/api/cls');
+    news = data.items || []; renderNews();
+    id('newsStamp').textContent = data.updated ? '更新于 ' + data.updated : '';
+  }
+  function renderStocks() {
+    const q = id('stocksQuery').value.trim();
+    const fields = ['code','name','price','chg','pe','pb','div','centile','mktcap_yi','quote_time','updated'];
+    const rows = stockRows.filter(x => !q || String(x.code).includes(q) || String(x.name).includes(q));
+    table(id('publicStocks'), ['代码','股票','现价','涨跌幅（%）','市盈率','市净率','股息率（%）','估值分位（%）','市值（亿元）','最新报价时间','指标更新'],
+      rows.map(stock => fields.map(key => stock[key])));
+  }
+  async function refreshQuotes() {
+    if (quoteBusy || document.hidden || active !== 's5' || !stockRows.length) return;
+    const market = currentStockMarket;
+    quoteBusy = true;
+    try {
+      const data = await json('/api/quotes?' + new URLSearchParams({market}));
+      if (market !== currentStockMarket || active !== 's5') return;
+      stockRows = stockRows.map(stock => {
+        const quote = data.rows?.[stock.code];
+        return quote && quote.quote_time >= (stock.quote_time || stock.updated || '') ? {...stock, ...quote} : stock;
+      });
+      renderStocks();
+    } finally { quoteBusy = false; }
+  }
+  async function refreshStocks() {
+    const market = id('stockMarket').value, sort = id('stockSort').value;
+    const order = ['div','mkt'].includes(sort) ? 'desc' : 'asc';
+    const result = await json('/api/market-good-stocks?' + new URLSearchParams({market,sort,order}));
+    if (market !== id('stockMarket').value || sort !== id('stockSort').value) return;
+    currentStockMarket = market; stockRows = result.good || []; renderStocks();
+    await refreshQuotes();
+  }
+  function renderCommodity() {
+    if (!commodities) return;
+    const key = id('commodityChoice').value, category = commodities.categories[key];
+    if (!category) return;
+    id('commoditySource').textContent = [category.caliber,category.sourceShort].filter(Boolean).join('　');
+    table(id('commodityProduction'), ['国家或地区',category.colLabel || '年产量','占比','主要产地'],
+      (category.items || []).map(row => [row.n,row.v,row.s,row.sites]));
+    const stock = commodities.inventory?.[key];
+    id('commodityDate').textContent = stock?.built_at ? '库存更新于 ' + stock.built_at : '此品类暂无交易所库存数据';
+    table(id('commodityInventory'), ['交易所','公开库存（吨）','统计口径'], (stock?.exchanges || []).map(row => [row.name,row.ton,row.note]));
+  }
+  async function refreshCommodities() {
+    commodities = await json('/api/commodity-public');
+    const select = id('commodityChoice'), selected = select.value || 'gold';
+    select.replaceChildren(...Object.entries(commodities.categories || {}).map(([key,value]) => new Option(value.name,key)));
+    if (commodities.categories?.[selected]) select.value = selected;
+    renderCommodity();
+  }
+  async function refresh(manual = false) {
+    if (document.hidden) return;
+    const token = ++generation;
+    const current = active;
+    const jobs = [];
+    const call = (name, ...args) => { if (typeof window[name] === 'function') jobs.push(window[name](...args)); };
+    window.marketManualRefresh = manual;
+    if (manual) id('refresh-now').disabled = true;
+    try {
+      if (current === 's10') {
+        for (const name of ['loadMarketIPO','loadMarketAccounts','loadMarketTurnover','loadResearchCards','refreshMarketPosition']) call(name,true);
+        call('loadMarketIndustry', null, true); jobs.push(rescue());
+      } else if (current === 's15') {
+        for (const name of ['loadMarketEvents','loadBondEquity','loadResearchCards']) call(name,true);
+      } else if (current === 's11') call('loadInsiderReduceView',true);
+      else if (current === 's12') call('loadIndustryEtfView',true);
+      else if (current === 's16') call('loadMacroView',true);
+      else if (current === 's9') jobs.push(rescue());
+      else if (current === 's7') jobs.push(refreshNews());
+      else if (current === 's5') jobs.push(refreshStocks());
+      else if (current === 's13') jobs.push(refreshCommodities());
+      else if (current === 's2' && (manual || !edited.has(current))) call('loadEntrySeed');
+      else if (current === 's3') { if (manual || !edited.has(current)) call('loadDash'); call('loadIndexPE'); }
+      const results = await Promise.allSettled(jobs);
+      if (token === generation) id('refresh-label').textContent = (results.some(r => r.status === 'rejected')
+        ? '部分数据暂未取得 · ' : '每分钟检查 · ') + '刚检查于 ' + new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    } finally {
+      if (token === generation) { id('refresh-now').disabled = false; window.marketManualRefresh = false; }
+    }
+  }
+  function select(tab, navigate) {
+    active = tabs.some(x => x.dataset.s === tab) ? tab : 's10';
+    for (const button of tabs) {
+      const selected = button.dataset.s === active;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-current', selected ? 'page' : 'false');
+      id(button.dataset.s).classList.toggle('active', selected);
+    }
+    if (navigate) {
+      const url = new URL(location.href);
+      url.searchParams.set('tab', active);
+      history.pushState(null, '', url);
+    }
+    refresh();
+  }
+  tabs.forEach(button => button.addEventListener('click', () => select(button.dataset.s, true)));
+  id('rescueMiniGo').onclick = () => { select('s9',true); id('tabs').scrollIntoView(); };
+  id('refresh-now').onclick = () => refresh(true);
+  for (const key of ['newsQuery','newsKey']) id(key).oninput = renderNews;
+  for (const key of ['stockMarket','stockSort']) id(key).onchange = () => refresh();
+  id('stocksQuery').oninput = renderStocks; id('commodityChoice').onchange = renderCommodity;
+  for (const tab of ['s2','s3']) id(tab).oninput = () => edited.add(tab);
+  const restore = () => select(new URLSearchParams(location.search).get('tab'), false);
+  window.addEventListener('popstate', restore);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  window.setInterval(() => refresh(), 60_000);
+  window.setInterval(() => refreshQuotes().catch(() => {}), 15_000);
+  document.addEventListener('DOMContentLoaded', restore);
+})();

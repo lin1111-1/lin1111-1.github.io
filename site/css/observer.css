@@ -1,0 +1,11 @@
+#observerDetail{max-width:1120px;margin:0 auto;padding:22px clamp(12px,3vw,32px) 42px}
+#observerDetail header{background:none;color:#1f3864;padding:0;margin-bottom:18px}
+#observerDetail header a{color:#355e93}#observerDetail h1{font-size:clamp(24px,4vw,32px);margin:.45em 0}
+#observerDetail .card{margin:0 0 16px}#observerDetail h2{color:#1f3864}
+#moRefresh{border:1px solid #bbc9db;background:#fff;color:#24476e;border-radius:5px;cursor:pointer;padding:5px 12px}
+.obs-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#moGauge{width:100%;height:14px;accent-color:#35638e}#moPercentile{font-size:30px;color:#1f3864}
+.obs-returns{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}.obs-returns span{display:grid;gap:4px;text-align:center}.obs-returns small{color:#64748b}
+.obs-bars svg{display:block;width:100%;height:auto;max-height:250px}.obs-bars text{fill:#556578;font:12px system-ui}
+.obs-bars rect:focus{stroke:#213a5a;stroke-width:2px}.obs-bars output{display:block;min-height:1.6em;color:#314a68;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.obs-grid{grid-template-columns:1fr;gap:0}.obs-bars text{font-size:16px}}

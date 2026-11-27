@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://qt.gtimg.cn https://web.ifzq.gtimg.cn https://www.jzzglod.site; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><script src="/js/browser-market.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公开市场看板 · 行情与金融危机时间线</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/public-ui.js"></script></head>
+<body><header class="topbar"><div class="topbar-row"><h1>公开市场看板</h1></div>
+<p>市场观测、长期追踪与金融危机时间线</p></header>
+<nav class="tabs" id="tabs" aria-label="栏目"><button class="tab active" type="button" data-s="s10">市场观测</button><button class="tab" type="button" data-s="s15">长期追踪</button><button class="tab" type="button" data-s="s11">减持公司</button><button class="tab" type="button" data-s="s12">行业 ETF</button><button class="tab" type="button" data-s="s16">宏观经济</button><button class="tab" type="button" data-s="s5">全市场好股票</button><button class="tab" type="button" data-s="s2">入场点 · 摘苹果</button><button class="tab" type="button" data-s="s3">底部区间</button><button class="tab" type="button" data-s="s13">大宗商品</button><button class="tab" type="button" data-s="s7">财经电报</button><button class="tab" type="button" data-s="s9">救市进度</button><button class="tab" type="button" data-s="s0">大霄法则</button></nav><main class="wrap">
+<div id="refresh-strip"><nav class="atlas-links" aria-label="金融危机时间线">
+<a href="/atlas/index.html">A 股金融危机时间线（上证指数）</a><a href="/atlas/us/index.html">美股金融危机时间线（标普 500）</a>
+</nav><span id="refresh-label" role="status">每分钟检查更新</span><button id="refresh-now" type="button">立即更新</button></div>
+<section class="sect active" id="s10">
+  <div class="mk-toolbar">
+    <div class="mk-toolbar-left"><div class="mk-toolbar-title">市场观测</div><div class="mk-toolbar-sub">资金 · 节奏 · 温度 —— 点「数据说明」可展开每张卡片的口径解释</div></div>
+    <div class="seg" id="mkViewSeg">
+      <button type="button" data-view="grid">卡片</button>
+      <button type="button" data-view="list">列表</button>
+    </div>
+  </div>
+  
+  <div class="card market-block" id="rescueMiniCard">
+    <h2>🛟 救市进度 · 当前步骤</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">救市不是一个点，而是一条路：「先动嘴 → 再动货币政策 → 再松交易端 → 再动真金白银 → 最后制度化」的递进过程。系统每天 9:00 / 21:00 由 AI 读取财联社电报等新闻，研判当前走到第几步、每步落地程度。本卡片<b>只呈现当前步骤与落地状态</b>；每一步的<b>落地证据与佐证新闻</b>请点「查看完整研判」进入完整研判页。</div></details>
+    <div class="ipo-toolbar">
+      <div class="data-update-bar" id="rescueMiniStatus"><span class="du-dot"></span><span>正在获取救市进度…</span></div>
+      <button type="button" class="rm-go" id="rescueMiniGo">查看完整研判 →</button>
+    </div>
+    <div class="rescue-mini" id="rescueMiniBody"><span class="loading">数据加载中…</span></div>
+  </div>
+
+  
+  <div class="card market-block">
+    <h2>💹 两市成交额与全日预估</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub"><b>沪深两市成交额 = 上证指数（沪市全部）+ 深证综指（深市全部）</b>，不含北交所。「成交进度」取本站每 60 秒入库的<b>上一交易日真实分钟累计额曲线</b>：算出上一交易日同一时刻的累计成交占比，再把当前成交额折算为全日预估。A 股开盘半小时明显放量，日内成交并非均匀分布，因此不按交易时间线性外推；若历史分钟曲线缺失，页面会暂停折算并显示「—」，不输出估算值。收盘后按库内日线全日额定格，进度 100%、预估等于实际值。页面每 60 秒自动刷新。</div></details>
+    <div class="ipo-toolbar">
+      <div class="data-update-bar" id="turnoverStatus"><span class="du-dot"></span><span>正在获取实时成交额…</span></div>
+    </div>
+    <div class="ipo-stats" id="turnoverStats"><span class="loading">数据加载中…</span></div>
+    <div class="turnover-progress">
+      <div class="tp-head"><span id="turnoverProgressLabel">成交进度</span><b id="turnoverProgressPct">—</b></div>
+      <div class="tp-track"><div class="tp-fill" id="turnoverProgressFill"></div></div>
+      <p class="tp-note" id="turnoverProgressNote"></p>
+    </div>
+    <h3 class="mkt-sub-title">近 10 个交易日两市成交额（亿元）</h3>
+    <div class="turnover-bars" id="turnoverBars"></div>
+    <p class="note" id="turnoverFoot"></p>
+  </div>
+
+  
+  <div class="card market-block" id="marketPositionCard">
+    <div class="mp-card" id="mpCard">
+      <div class="mp-head">
+        <div>
+          <h3>市场位置温度 <span class="mp-tag">真实行情驱动</span></h3>
+          <div class="mp-sub">沪深300 全历史真实日线 · 5 个可复现因子加权 · 每日收盘定格</div>
+        </div>
+        <div class="mp-head-right">
+          <div class="mp-updated" id="mpUpdated">加载中…</div>
+          <span class="mp-share-slot" id="mpShareSlot"></span>
+        </div>
+      </div>
+
+      <div class="mp-main">
+        <div class="mp-score">
+          <div class="mp-score-num"><span id="mpTemp">--</span><small>分</small></div>
+          <div class="mp-zone"><span class="badge" id="mpZone">--</span></div>
+          <div class="mp-act" id="mpAct">--</div>
+          <div class="mp-delta" id="mpDelta"></div>
+        </div>
+        <div class="mp-scale">
+          <div class="mp-scale-bar"><div class="mp-needle" id="mpNeedle" style="left:0%"></div></div>
+          <div class="mp-scale-ticks">
+            <span style="left:0%">0 钻石底</span><span style="left:25%">25 婴儿底</span>
+            <span style="left:65%">65 合理上沿</span><span style="left:100%">100 地球顶</span>
+          </div>
+        </div>
+      </div>
+
+      
+      <button type="button" class="mp-more-toggle" id="mpMoreToggle" aria-expanded="false" aria-controls="mpMore">
+        <span class="mp-more-label">下拉看全部 · 5 大因子明细 + 近 3 年走势</span>
+        <span class="mp-more-arrow" aria-hidden="true">▾</span>
+      </button>
+
+      <div class="mp-more" id="mpMore" hidden>
+        <div class="mp-factors" id="mpFactors"><span class="loading">因子加载中…</span></div>
+
+        <div class="mp-chart-block">
+          <div class="mp-chart-title">近 3 年 市场位置温度 与 沪深300 走势对照
+            <span class="mp-legend"><i class="lg-temp"></i>温度(左轴 0-100) <i class="lg-px"></i>指数(右轴)</span>
+          </div>
+          <div class="mp-chart" id="mpChart"><span class="loading">曲线加载中…</span></div>
+        </div>
+
+        <details class="mk-desc mp-desc"><summary>算法与精度说明</summary><div class="sub" id="mpMethod"></div></details>
+        <p class="note" id="mpFoot"></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="card market-block">
+    <h2>🌈 行业资金实时流向</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub"><b>当日排名</b>：按各行业<b>当日累计资金净流入（亿元）</b>高低排序，横向条形一览强弱——<b style="color:#C00000">红色向右为净流入</b>、<b style="color:#2E7D32">绿色向左为净流出</b>，0 轴居中、左右同一刻度可比。盘中免费行情缺少稳定的分钟级历史，故只呈现「当前累计净流入」这一确定值，不画易误导的分时曲线。<b>近10交易日</b>：逐日净流入折线，历史数据存于<b>市场数据源</b>。点击图例可单独显示/隐藏行业、鼠标悬停可高亮；行业图例可随时切换。</div></details>
+    <div class="ipo-toolbar">
+      <div class="range-tabs" id="flowRange">
+        <button type="button" data-mode="intraday" class="active">当日排名</button>
+        <button type="button" data-mode="daily">近10交易日</button>
+      </div>
+    </div>
+    <div class="flow-legend" id="flowLegend"></div>
+    <div class="ipo-chart-wrap" id="flowChartWrap">
+      <div class="ipo-chart flow-chart" id="flowChart"></div>
+      <div class="ipo-tooltip" id="flowTooltip" hidden></div>
+    </div>
+    <p class="note" id="flowFoot"></p>
+  </div>
+
+  
+  <div class="card market-block" id="northCard">
+    <div class="market-card-body">
+      <h2>🌏 沪深港通资金面</h2>
+      <details class="mk-desc"><summary>数据说明</summary><div class="sub">自 <b>2024-08-19</b> 起交易所不再披露<b>北向资金当日净买额</b>，本卡改以仍正常披露的<b>南向资金（港股通沪 + 深）净买额</b>为主，辅以<b>北向持股涨跌家数</b>与相关指数表现；下方为南向资金近 20 交易日净买额。</div></details>
+      <div class="ipo-toolbar">
+        <div class="data-update-bar" id="northStatus"><span class="du-dot"></span><span>正在获取沪深港通资金数据…</span></div>
+      </div>
+      <div class="ipo-stats" id="northStats"><span class="loading">数据加载中…</span></div>
+      <div class="north-chart" id="northChart"></div>
+      <p class="note" id="northFoot"></p>
+    </div>
+  </div>
+
+  
+  <div class="card market-block" id="etfCard">
+    <div class="market-card-body">
+      <h2>🧺 ETF 资金流向</h2>
+      <details class="mk-desc"><summary>数据说明</summary><div class="sub">数据来自新浪全市场 ETF 行情。按成交额列出前十只基金，各基金的资金方向估算为成交额乘以涨跌幅，另按基金简称筛选宽基 ETF。实际申购、赎回金额需查阅基金披露。</div></details>
+      <div class="ipo-toolbar">
+        <div class="data-update-bar" id="etfStatus"><span class="du-dot"></span><span>正在获取 ETF 资金流…</span></div>
+      </div>
+      <div class="ipo-stats" id="etfStats"><span class="loading">数据加载中…</span></div>
+      <h3 class="mkt-sub-title">成交额前十 ETF 的资金流向估算（亿元）</h3>
+      <div class="fund-top" id="etfTop"></div>
+      <p class="note" id="etfFoot"></p>
+    </div>
+  </div>
+
+  
+  <div class="card market-block" id="repurchaseCard">
+    <div class="market-card-body">
+      <h2>🔁 股票回购（产业资本动向）</h2>
+      <details class="mk-desc"><summary>数据说明</summary><div class="sub">按最近一次公告日期统计过去七个自然日内发布或更新的回购计划，汇总计划金额上限。已回购金额排名按公司取金额最高的一期。</div></details>
+      <div class="ipo-toolbar">
+        <div class="data-update-bar" id="repurchaseStatus"><span class="du-dot"></span><span>正在获取回购数据…</span></div>
+      </div>
+      <div class="ipo-stats" id="repurchaseStats"><span class="loading">数据加载中…</span></div>
+      <h3 class="mkt-sub-title">已回购金额 Top10（亿元）</h3>
+      <div class="fund-top" id="repurchaseTop"></div>
+      <p class="note" id="repurchaseFoot"></p>
+    </div>
+  </div>
+  
+  <div class="card market-block" id="sectorCapCard">
+    <div class="market-card-body">
+      <h2>🥧 行业总市值占比（申万一级）</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">本站按申万研究所公布的 31 个一级行业指数成分股，汇总腾讯财经的沪深股票收盘总市值。图中占比以有当日报价的成分股市值之和为分母，列出前十个行业，其余合并为「其他行业」。收盘后更新，实际覆盖数量和名单日期见图下注释。</div></details>
+      <div class="ipo-toolbar">
+        <div class="data-update-bar" id="sectorCapStatus"><span class="du-dot"></span><span>正在获取行业板块市值…</span></div>
+      </div>
+      <div class="sector-cap-wrap">
+        <div class="sector-cap-chart" id="sectorCapChart"></div>
+        <div class="sector-cap-legend" id="sectorCapLegend"></div>
+      </div>
+      <p class="note" id="sectorCapFoot"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📈 IPO 月度节奏</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">按「上市日期」统计每月新股上市家数，用来观察一级市场融资节奏与监管松紧。所有历史数据已采集并存放在<b>市场数据源</b>，页面不实时请求第三方接口；每个交易日 15:10 自动同步新增上市记录。<b>当月只统计月初至今日已上市家数</b>，不做整月折算或预测，因此月末之前该点会随每日同步继续累加。</div></details>
+    <div class="ipo-toolbar">
+      <div class="range-tabs" id="ipoRange">
+        <button type="button" data-years="1" class="active">近一年</button>
+        <button type="button" data-years="3">近三年</button>
+        <button type="button" data-years="5">5年</button>
+        <button type="button" data-years="10">10年</button>
+      </div>
+    </div>
+    <div class="ipo-stats" id="ipoStats"><span class="loading">数据加载中…</span></div>
+    <div class="ipo-chart-wrap" id="ipoChartWrap">
+      <div class="ipo-chart" id="ipoChart"></div>
+      <div class="ipo-tooltip" id="ipoTooltip" hidden></div>
+    </div>
+    <div class="ipo-legend">
+      <span><i class="lg-line"></i>每月上市家数</span>
+      <span><i class="lg-partial"></i>当月（月初至今日，未完结）</span>
+      <span class="lg-tip">鼠标移到图上可查看逐月明细</span>
+    </div>
+    <p class="note" id="ipoFoot"></p>
+  </div>
+
+  
+  <div class="card market-block">
+    <h2>👥 新增开户人数（月度）</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">按月统计 <b>上交所 A 股账户新开户数（万户）</b>，用来观察增量资金入场意愿。历史数据已采集进<b>市场数据源</b>，页面不直连第三方。<b>最多支持近 3 年</b>。中国结算自 2023-09 起停止披露「月度新增投资者数」，因此这里统一采用上交所口径；该表在月末之后才发布，<b>当月未披露时留空（不是 0）</b>，折线会在此断开并标注「待披露」。</div></details>
+    <div class="ipo-toolbar">
+      <div class="range-tabs" id="acctRange">
+        <button type="button" data-years="1" class="active">近一年</button>
+        <button type="button" data-years="2">近两年</button>
+        <button type="button" data-years="3">近三年</button>
+      </div>
+    </div>
+    <div class="ipo-stats" id="acctStats"><span class="loading">数据加载中…</span></div>
+    <div class="ipo-chart-wrap" id="acctChartWrap">
+      <div class="ipo-chart acct-chart" id="acctChart"></div>
+      <div class="ipo-tooltip" id="acctTooltip" hidden></div>
+    </div>
+    <div class="ipo-legend">
+      <span><i class="lg-line acct-lg-line"></i>每月 A 股新开户数（万户）</span>
+      <span><i class="lg-partial"></i>当月待披露</span>
+      <span class="lg-tip">鼠标移到图上可查看逐月明细</span>
+    </div>
+    <p class="note" id="acctFoot"></p>
+  </div>
+</section>
+<section class="sect" id="s15">
+  <div class="card market-block" id="longTermCard">
+    <div class="market-card-body">
+    <h2>📊 长期追踪 · 红利ETF与大盘走势及股息率</h2>
+    <details class="mk-desc">
+      <summary>数据说明与口径</summary>
+      <div class="sub">
+        对比四条序列：<b>大盘基准（上证指数 000001.SH / 沪深300 000300.SH，可切换）</b>、<b>上证红利价格指数（000015.SH）</b>、<b>上证红利全收益指数（H00015.CSI，分红再投资口径）</b>与<b>上证红利 TTM 股息率</b>，覆盖 2005 年至今完整牛熊周期。<br>
+        四条指数日收盘均取自中证指数公司。用「基准切换」可选择上证指数或沪深 300。默认以区间起点为 100 比较相对涨幅，切到「绝对点位」可查看指数原值。归一化后，红色虚线与实线之间的差距反映分红再投资对累计收益的贡献。<br>
+        <b>股息率口径：</b>免费数据源无 2005 年至今逐日 TTM 股息率时序，历史段用「全收益/价格指数滚动 1 年收益差」反推已实现股息率，近端以中证指数公司官方「股息率2」校准（<span id="ltOfficialYield">—</span>）。仅供长期趋势参考，<b>不构成投资建议</b>。
+      </div>
+    </details>
+    <div class="ipo-toolbar lt-toolbar">
+      <div class="seg lt-scale" id="ltScale" role="group" aria-label="快捷时间区间"></div>
+      <div class="lt-date-range">
+        <label>起始 <input type="date" id="ltDateStart" aria-label="起始日期"></label>
+        <span class="lt-date-sep">至</span>
+        <label>结束 <input type="date" id="ltDateEnd" aria-label="结束日期"></label>
+        <button type="button" class="lt-apply" id="ltDateApply">应用</button>
+      </div>
+    </div>
+    <div class="ipo-toolbar lt-toolbar2">
+      <div class="seg lt-bench" id="ltBench" role="group" aria-label="大盘基准指数">
+        <button type="button" data-bench="sh_index" class="active">上证指数</button>
+        <button type="button" data-bench="hs300">沪深300</button>
+      </div>
+      <div class="seg lt-mode" id="ltMode" role="group" aria-label="纵轴模式">
+        <button type="button" data-mode="norm" class="active">归一化（起点=100）</button>
+        <button type="button" data-mode="abs">绝对点位</button>
+      </div>
+      <div class="lt-actions">
+        <span class="data-update-bar" id="ltStatus"><span class="du-dot"></span><span>正在获取…</span></span>
+      </div>
+    </div>
+    <div class="ipo-stats lt-stats" id="ltStats"><span class="loading">数据加载中…</span></div>
+    <div class="ipo-chart-wrap" id="ltChartWrap">
+      <div class="ipo-chart lt-chart" id="ltChart"></div>
+      <div class="ipo-tooltip" id="ltTooltip" hidden></div>
+    </div>
+    <div class="ipo-legend lt-legend" id="ltLegend">
+      <span id="ltBenchLegend" data-series="sh_index"><i class="lg-line" style="background:#6b7280"></i>上证指数</span>
+      <span data-series="div_px"><i class="lg-line" style="background:#e11d48"></i>上证红利价格</span>
+      <span data-series="div_tr"><i class="lg-line" style="background:#e11d48;border-top:2px dashed #e11d48;background:transparent;height:0"></i>红利全收益</span>
+      <span data-series="div_yield"><i class="lg-bar" style="background:#2563eb;opacity:.55"></i>TTM股息率(右轴)</span>
+      <span class="lg-tip">点击图例可显隐 · 悬停/触摸查看当日明细</span>
+    </div>
+    <p class="note" id="ltFoot"></p>
+    </div>
+  </div>
+
+  
+  <div class="card mkt-card market-block" id="whaleShareCard">
+    <div class="market-card-body">
+    <div class="mo-head">
+      <h2>🐋 汪汪队每日份额变化估算</h2>
+      <a class="rm-go" id="whaleDetailGo" href="/etf-whale.html" target="_blank" rel="noopener">查看详情 →</a>
+    </div>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">深蓝折线为上证指数日收盘价，红绿柱为 20 只核心 ETF 公开份额的净变化（亿份）。相邻交易日基金样本一致时计算差额，缺数时留空。基金份额统计覆盖所有投资者，无法据此识别汇金或其他机构的交易。点击「查看详情」可逐只检查行情、份额和数据日期。</div></details>
+    <div class="ipo-toolbar">
+      <div class="data-update-bar" id="whaleStatus"><span class="du-dot"></span><span>正在获取份额数据…</span></div>
+      <div class="range-tabs" id="whaleRange">
+        <button type="button" data-whale="60">近3月</button>
+        <button type="button" data-whale="120">近6月</button>
+        <button type="button" data-whale="242" class="active">近1年</button>
+        <button type="button" data-whale="750">近3年</button>
+        <button type="button" data-whale="1250">近5年</button>
+      </div>
+    </div>
+    <h3 class="mkt-sub-title">上证指数走势 × 核心 ETF 每日净申赎（亿份）</h3>
+    <div class="ipo-chart-wrap" id="whaleChartWrap">
+      <div class="ipo-chart whale-chart" id="whaleChart"></div>
+      <div class="ipo-tooltip" id="whaleTooltip" hidden></div>
+    </div>
+    <div class="ipo-legend">
+      <span><i class="lg-line whale-lg-index"></i>上证指数（左轴）</span>
+      <span><i class="lg-partial whale-lg-up"></i>净申购（右轴）</span>
+      <span><i class="lg-partial whale-lg-down"></i>净赎回（右轴）</span>
+      <span class="lg-tip">鼠标移到图上可查看同日指数与份额</span>
+    </div>
+    <p class="note" id="whaleFoot"></p>
+    </div>
+  </div>
+
+
+  
+  <div class="card mkt-card market-block" id="marginCard">
+    <div class="market-card-body">
+      <h2>⚖️ 两融余额（融资融券）</h2>
+      <details class="mk-desc"><summary>数据说明</summary><div class="sub">沪市 + 深市<b>融资融券余额合计（亿元）</b>。融资余额代表杠杆买入意愿，<b>融资净买入 = 当日融资余额 − 前一日</b>；曲线展示数据源可得的<b>全部历史</b>（约 2010 年至今，交易所披露有 1–3 日延迟）。图中叠加<b>沪深300指数日线</b>（紫线·最右侧刻度，按交易日对齐）作为市场涨跌对照，便于观察杠杆意愿与指数走势的背离或共振；沪深300点位与融资余额、占比各自独立标尺，仅共用横轴时间，可用下方「沪深300」开关隐藏对照线。可用图表上方时间轴切换近1年 / 近3年 / 近5年 / 近10年 / 全部（默认近3年）。</div></details>
+      <div class="ipo-toolbar">
+        <div class="data-update-bar" id="marginStatus"><span class="du-dot"></span><span>正在获取两融余额…</span></div>
+        <div class="range-tabs" id="marginRange" role="group" aria-label="两融图表时间区间">
+          <button type="button" data-margin-scale="242">近1年</button>
+          <button type="button" data-margin-scale="750" class="active">近3年</button>
+          <button type="button" data-margin-scale="1250">近5年</button>
+          <button type="button" data-margin-scale="2420">近10年</button>
+          <button type="button" data-margin-scale="all">全部</button>
+        </div>
+        <label class="margin-hs-toggle" id="marginHsToggle" title="显示或隐藏沪深300对照线"><input type="checkbox" id="marginHsChk" checked><span>沪深300</span></label>
+      </div>
+      <div class="ipo-stats" id="marginStats"><span class="loading">数据加载中…</span></div>
+      <h3 class="mkt-sub-title">两融余额历史走势（亿元）</h3>
+      <div class="ipo-chart-wrap" id="marginChartWrap">
+        <div class="ipo-chart" id="marginChart"></div>
+        <div class="ipo-tooltip" id="marginTooltip" hidden></div>
+      </div>
+      <p class="note" id="marginFoot"></p>
+
+      
+      <h3 class="mkt-sub-title">📊 每日融资余额监控 <span class="h-note" style="font-weight:400;color:var(--grey);font-size:12px">红涨绿跌 = 较前一日融资净买入/净偿还 · 单位：亿元</span></h3>
+      <div class="ipo-toolbar">
+        <div class="range-tabs" id="marginDailyRange" role="group" aria-label="每日融资余额时间区间">
+          <button type="button" data-md-scale="21">近1月</button>
+          <button type="button" data-md-scale="63">近3月</button>
+          <button type="button" data-md-scale="121">近半年</button>
+          <button type="button" data-md-scale="242" class="active">近1年</button>
+        </div>
+      </div>
+      <div class="ipo-chart-wrap" id="marginDailyChartWrap">
+        <div class="ipo-chart" id="marginDailyChart"><span class="loading">数据加载中…</span></div>
+        <div class="ipo-tooltip" id="marginDailyTooltip" hidden></div>
+      </div>
+      <p class="note" id="marginDailyFoot"></p>
+    </div>
+  </div>
+
+  
+  <div class="card mkt-card market-block" id="marketObserverCard">
+    <div class="market-card-body">
+    <div class="mo-head">
+      <h2>📉 全市场行情观测 · 上证指数与850日中枢</h2>
+      <a class="rm-go" id="moDetailGo" href="/market-observer.html" target="_blank" rel="noopener">查看详情 →</a>
+    </div>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">上证综指<b>全历史日线（1990 年至今）</b>，叠加 <b>850 日估值中枢（MA850）</b>与 ±20% 偏离带；蓝线为指数、灰虚线为中枢。可通过下方<b>时间尺度</b>切换查看 1月～全部区间（默认全部，长区间自动降点以保证流畅，鼠标悬停可查逐点明细）。顶部为 850 日偏离度与近 10 年价格分位。口径与完整详情页一致，数据源见详情页说明。</div></details>
+    <div class="ipo-toolbar">
+      <div class="seg mo-scale" id="moScale" role="group" aria-label="时间尺度选择"></div>
+      <div class="data-update-bar" id="moStatus"><span class="du-dot"></span><span>正在获取…</span></div>
+    </div>
+    <div class="ipo-stats" id="moStats"><span class="loading">数据加载中…</span></div>
+    <div class="ipo-chart-wrap" id="moChartWrap">
+      <div class="ipo-chart mo-chart" id="moChart"></div>
+      <div class="ipo-tooltip" id="moTooltip" hidden></div>
+    </div>
+    <div class="ipo-legend">
+      <span><i class="lg-line mo-lg-line"></i>上证指数收盘</span>
+      <span><i class="lg-partial mo-lg-ma"></i>850 日中枢</span>
+      <span class="lg-tip">鼠标移到图上可查看逐日明细</span>
+    </div>
+    <p class="note" id="moFoot"></p>
+    </div>
+  </div>
+
+
+  
+  <div class="card mkt-card market-block" id="bondEquityCard">
+    <h2>📈 股债长期收益对照：二十二年，两条线之间的一道缝</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">两条线都以 <b>2004-12-31 = 1000</b> 归一化，表示「从基期持有到期、分红与利息全部再投资」的累计回报；横轴同一段时间、纵轴同一把尺子，间距就是股债之间「一道缝」。区间 <b>2004-12-31 至 2026-10-16，5,290 个交易日</b>，曲线按周取每周最后一个交易日绘制。<br><b>黑线 · 沪深300全收益（H00300.CSI）</b>取自中证指数官网，是公开可查的真实全收益指数，区间末值 <b>6,270</b>。<br><b>紫线 · 万得二级债基（885007.WI）</b>区间末值 <b>5,031</b>，2007 高点、2015 跳升、2016–2018 与 2021–2024 平台清晰可见，长期呈现「跟涨抗跌」的形态。<br>还可切换「<b>二级债基代理</b>」（80% 中证全债 + 20% 沪深300全收益每日再平衡的组合）与「<b>纯债基准</b>」（中证全债 H11001.CSI）对照不同口径。<b>历史统计不代表未来表现，不构成投资建议。</b></div></details>
+    <div class="ipo-toolbar">
+      <div class="data-update-bar" id="bondEquityStatus"><span class="du-dot"></span><span>正在获取股债长期曲线…</span></div>
+      <div class="range-tabs" id="bondEquityRange">
+        <button type="button" data-bond="wind" class="active">万得二级债基</button>
+        <button type="button" data-bond="proxy">二级债基代理</button>
+        <button type="button" data-bond="bond">纯债基准</button>
+      </div>
+    </div>
+    <div class="ipo-stats" id="bondEquityStats"><span class="loading">数据加载中…</span></div>
+    <div class="ipo-chart-wrap" id="bondEquityChartWrap">
+      <div class="ipo-chart be-chart" id="bondEquityChart"></div>
+      <div class="ipo-tooltip" id="bondEquityTooltip" hidden></div>
+    </div>
+    <p class="note" id="bondEquityFoot"></p>
+  </div>
+
+
+  
+  <div class="card mkt-card market-block" id="fedWatchCard">
+    <div class="market-card-body">
+      <h2>🏛 美联储利率预期（期货市场定价）</h2>
+      <details class="mk-desc"><summary>数据说明</summary><div class="sub">MarketQuill 根据 <b>CME 30 天联邦基金期货</b>的延迟报价，估算市场对未来各次 FOMC 会议目标利率区间的预期。本页每 30 分钟检查报价，概率最高的区间代表当时的主流预期。</div></details>
+      <div class="ipo-toolbar">
+        <div class="data-update-bar" id="fedStatus"><span class="du-dot"></span><span>正在获取利率预期…</span></div>
+      </div>
+      <div class="fw-wrap" id="fedList"><span class="loading">数据加载中…</span></div>
+      <p class="note" id="fedFoot"></p>
+    </div>
+  </div>
+
+
+  
+  <div class="card mkt-card market-block" id="eventsCard">
+    <h2>📅 大事概览（全球财经日历）</h2>
+    <details class="mk-desc"><summary>数据说明</summary><div class="sub">全球主要经济体的<b>宏观经济数据发布日程与结果</b>：时间、地区、事件、重要性（★ ~ ★★★），以及<b>公布值 / 预期值 / 前值</b>。数据源为百度财经日历聚合（覆盖美、中、欧、日、英等），<b>每 30 分钟自动刷新</b>；已公布的行显示实际公布值，未公布的标「待公布」并按时间靠前展示。重要数据（如非农、CPI、利率决议）往往直接牵动全球风险资产定价。</div></details>
+    <div class="ipo-toolbar">
+      <div class="data-update-bar" id="eventsStatus"><span class="du-dot"></span><span>正在获取财经日历…</span></div>
+      <div class="seg ev-seg" id="evViewSeg">
+        <button type="button" data-v="list" class="active">列表</button>
+        <button type="button" data-v="cal">日历</button>
+      </div>
+      <button type="button" class="ev-star-toggle active" id="eventsStarBtn" title="切换：只看 ≥2 星 / 显示全部">★ 仅看重要</button>
+    </div>
+    <div class="ev-cal-head" id="evCalHead" hidden>
+      <button type="button" class="ev-cal-nav" id="evPrevMonth" title="上一月">‹</button>
+      <b id="evMonthLabel">—</b>
+      <button type="button" class="ev-cal-nav" id="evNextMonth" title="下一月">›</button>
+      <span class="ev-cal-hint">格子里是 ≥2 星重要事件，点某天看当天明细</span>
+    </div>
+    <div class="events-wrap" id="eventsList"><span class="loading">数据加载中…</span></div>
+    <div class="events-wrap ev-cal-wrap" id="eventsCal" hidden></div>
+    <p class="note" id="eventsFoot"></p>
+  </div>
+
+</section>
+<section class="sect" id="s11">
+  <div class="card" id="insiderReduceCard">
+    <div class="ir-body">
+      <h2>🧾 年内高管减持公司清单（董监高口径）</h2>
+      <p class="sub">按东方财富「董监高及相关人员持股变动明细」，列出<b>本自然年内发生过董监高减持的全部上市公司</b>，按公司聚合。与「市场观测」页的「前十大减持榜单」口径不同：这里<b>不含单纯大股东 / 机构股东</b>减持，减持金额取逐笔成交金额求和（非按最新价估算）。点击任意一行展开该公司的逐笔记录。</p>
+      <div class="ipo-stats" id="irStats"><span class="loading">数据加载中…</span></div>
+      <div class="ir-toolbar">
+        <input id="irSearch" class="ir-search" type="search" aria-label="搜索减持公司" placeholder="搜索代码 / 名称 / 董监高姓名 / 职务">
+        <label class="ir-sr-only" for="irSortKey">排序字段</label>
+        <select id="irSortKey" class="ir-select" aria-label="排序字段">
+          <option value="amount_wan">净减持金额</option>
+          <option value="count">减持笔数</option>
+          <option value="person_count">涉及董监高人数</option>
+          <option value="ratio_pct">占总股本比例</option>
+          <option value="shares_wan">减持股数</option>
+          <option value="last_date">最近减持日期</option>
+        </select>
+        <button id="irSortDir" class="ir-dir" type="button" title="切换排序方向">↓ 从高到低</button>
+        <button id="irExport" class="ir-export" type="button" title="导出当前清单 CSV">⬇ 导出 CSV</button>
+        <span class="ir-info" id="irInfo"></span>
+      </div>
+      <div class="ir-scroll"><table class="ir-table" id="irTable"></table></div>
+      <div class="ir-more-wrap"><button id="irMore" class="ir-more" type="button" hidden>显示更多</button></div>
+      <p class="note">同一笔交易可能关联多名董监高，汇总金额按记录相加，可能重复计入。</p>
+      <p class="note" id="irFoot"></p>
+    </div>
+  </div>
+</section>
+<section class="sect" id="s12">
+  <div class="card">
+    <h2>🏭 行业龙头 ETF · 大霄法则指标</h2>
+    <p class="sub">按沪深交易所公示的基金份额，在<b>每个行业里挑出规模最大的一只场内 ETF</b>，再按大霄法则的
+      「估值分位 / 距近1年低点 / 大霄温度 / 区间 / 操作建议 / 婴儿底信号」给出评估标注。
+      与「入场点·摘苹果」「全市场好股票」用同一套阈值，方便横向比较板块位置。</p>
+    <div class="ie-warn">⚠️ <b>价格分位 ≠ 估值分位</b>：ETF 没有个股 PE/PB，本页用「当前价在近 250 交易日收盘价序列中的分位」近似估值分位。
+      下跌趋势中价格创新低会让分位很低，但估值未必便宜；「钻石底 / 买入」是按大霄温度模型平移的<b>位置标注</b>，不是估值结论，更不构成投资建议。</div>
+    <div class="ie-summary" id="ieSummary"></div>
+    <div class="ie-toolbar">
+      <input id="ieSearch" class="ie-search" type="search" placeholder="搜索行业 / 代码 / ETF 名称">
+      <label class="ir-sr-only" for="ieSortKey">排序字段</label>
+      <select id="ieSortKey" class="ie-select" aria-label="排序字段">
+        <option value="scale_yi">规模</option>
+        <option value="temp">大霄温度</option>
+        <option value="pct_from_low">距近1年低点</option>
+        <option value="centile">估值分位</option>
+        <option value="chg_pct">当日涨跌</option>
+        <option value="ret_1y">近1年涨跌</option>
+        <option value="amount20_yi">20日均额</option>
+      </select>
+      <button id="ieSortDir" class="ie-dir" type="button" title="切换排序方向">↓ 从高到低</button>
+      <button id="ieRefresh" class="ie-refresh" type="button" title="重新汇总最新数据">↻ 刷新数据</button>
+      <span class="ie-info" id="ieInfo"></span>
+    </div>
+    <div class="table-scroll ie-scroll"><table class="ie-table" id="ieTable"></table></div>
+    <details class="ie-rules" id="ieRules"></details>
+    <p class="note" id="ieFoot"></p>
+  </div>
+</section>
+<section class="sect" id="s16">
+  <div class="card market-block macro-head-card">
+    <h2>🌐 宏观经济 · 国家统计局 20 项核心指标</h2>
+    <details class="mk-desc">
+      <summary>数据说明与口径</summary>
+      <div class="sub">
+        全部指标取自<b>国家统计局官方公开数据库</b>（data.stats.gov.cn），覆盖景气前瞻、宏观基本面、价格与通胀、行业细分景气四大类共 20 项，用于判断经济周期、行业景气与板块轮动。<br>
+        各指标默认展示<b>可得的最长历史</b>（多数 2000/2005 年起，GDP 1993 年起；核心 CPI 因官方 2021 年起单独发布，历史始于 2021-01），可在下方切换近 1/3/5/10 年或全部。<b>增速类正增长标红、负增长标绿；PMI 类标注 50 荣枯线。</b>悬浮/触摸曲线可看当期数值与环比。<br>
+        <b>数据来源：国家统计局</b>。本页仅作公开数据聚合展示与逻辑参考，<b>不构成投资建议</b>。
+      </div>
+    </details>
+    <div class="ipo-toolbar macro-toolbar">
+      <div class="seg macro-scale" id="maScale" role="group" aria-label="时间区间">
+        <button type="button" data-scale="1y">近1年</button>
+        <button type="button" data-scale="3y">近3年</button>
+        <button type="button" data-scale="5y">近5年</button>
+        <button type="button" data-scale="10y">近10年</button>
+        <button type="button" data-scale="all" class="active">全部（最久）</button>
+      </div>
+      <span class="data-update-bar" id="maStatus"><span class="du-dot"></span><span>正在获取…</span></span>
+    </div>
+  </div>
+  <div id="macroWrap"><div class="card macro-empty">数据加载中…</div></div>
+</section>
+<section class="sect" id="s5"><div class="card"><h2>全市场好股票</h2><div class="public-controls">
+<label>市场 <select id="stockMarket"><option value="A">A 股</option><option value="HK">港股</option></select></label>
+<label>排序 <select id="stockSort"><option value="temp">估值温度</option><option value="pe">市盈率</option><option value="div">股息率</option><option value="mkt">总市值</option></select></label>
+<label>搜索 <input id="stocksQuery" type="search" placeholder="名称或代码"></label></div><div class="table-scroll" id="publicStocks"></div></div></section>
+<section class="sect" id="s2">
+  <div class="card">
+    <h2>入场点 / 摘苹果 判定表</h2>
+    <p class="sub">大霄温度 = 0.5×PE分位 + 0.3×情绪温度 + 0.2×资金温度（0冷~100热）。≤25钻石底(重仓播种)，25~45婴儿底(分批接筹)，45~65合理区(捂股不下轿)，>65地球顶(摘熟苹果)。下表已按指数 PE 分位预填 A股、北交所与港股主要宽基指数，可直接修改；温度/区间/操作会随输入实时重算。<b>注：本表为「各指数自身估值温度」（分位低→钻石底/入场，分位高→地球顶/摘苹果）；全市场综合温度见「底部区间看板」。</b> <span style="color:#c0392b">分位口径：上证50·沪深300·中证500·中证1000 为乐咕<b>上市以来</b>分位（2005年起，反映长期估值）；上证综指·中证全指(全A)·北证50 采用中证指数公司<b>近1月</b>分位（仅反映近20日水位，会随短期涨跌大幅摆动，可能显示偏高分位）；创业板指为<b>2016年以来</b>、恒生指数为<b>2016年以来</b>、恒生科技为<b>2020年以来</b>的蛋卷估值全历史分位（创业板/港股口径，与 A 股不完全可比）。</span> 新增的北证50、恒生指数、恒生科技由后台每日采集，鼠标悬停「PE分位%」可看该行口径。</p>
+    <div class="entry-summary" id="entrySummary"></div>
+    <div class="table-scroll">
+    <table id="entryTbl">
+      <tr><th>标的/指数</th><th>类型</th><th>当前PE</th><th>PE分位%</th><th>估值占GDP%</th><th>产业资本</th><th>汇金</th><th>社保</th><th>情绪信号</th><th>大霄温度</th><th>区间定位</th><th>操作判定</th><th>一句话</th></tr>
+    </table>
+    </div>
+    <p class="hint">用法：温度≤25 的标的是「入场播种」区，温度&gt;65 的是「摘熟苹果」区；把表中各标的的区间汇总后，整体 cooler 越低越该贪婪、越热越该止盈。所有单元格均可手动改写，最后一列实时给出操作口令。</p>
+  </div>
+</section>
+<section class="sect" id="s3">
+  <div class="card">
+    <h2>底部区间判断看板 · 大霄温度计</h2>
+    <p class="sub">填写左侧市场读数，右侧自动算出「大霄温度」与底部区间定位。底部是区域不是点，低估值+恐慌+资金入场=钻石底区。</p>
+    <div class="pe-update-bar"><span class="pe-dot"></span>底部看板数据：<b id="dashUpdated">加载中…</b><span class="pe-src">｜ 每日收盘后自动定格入库，平时读取数据库快照</span></div>
+    <p class="dash-hint">🔄 本区为「手动情景测算」，读数可自行修改、实时交互推演；后台按真实行情每日定格的主读数「市场位置温度」已移至「市场观测」页签。</p>
+
+    <div class="mp-sim-title">手动情景测算 <span>下列读数可自行修改，用于假设推演；非实时行情</span></div>
+    <div class="grid2">
+      <div>
+        <div class="kv"><span>沪深300 PE</span><input id="m_pe" value="11.5" style="width:90px"></div>
+        <div class="kv"><span>PE 历史分位%</span><input id="m_pc" value="18" style="width:90px"></div>
+        <div class="kv"><span>估值占GDP%</span><input id="m_gdp" value="55" style="width:90px"></div>
+        <div class="kv"><span>产业资本动向</span>
+          <select id="m_cap"><option>增持</option><option>持平</option><option>减持</option></select></div>
+        <div class="kv"><span>汇金动向</span>
+          <select id="m_hj"><option>入场</option><option>不动</option><option>退出</option></select></div>
+        <div class="kv"><span>社保动向</span>
+          <select id="m_sb"><option>入场</option><option>不动</option><option>退出</option></select></div>
+        <div class="kv"><span>新开户数</span>
+          <select id="m_na"><option>极度恐惧</option><option>偏冷</option><option selected>中性</option><option>偏热</option><option>极度贪婪</option></select></div>
+        <div class="kv"><span>融资余额</span>
+          <select id="m_mg"><option>萎缩</option><option selected>平稳</option><option>飙升</option></select></div>
+        <div class="kv"><span>基金发行</span>
+          <select id="m_fi"><option>难卖</option><option selected>平稳</option><option>秒光</option></select></div>
+        <div class="kv"><span>成交额</span>
+          <select id="m_to"><option>地量</option><option selected>平稳</option><option>天量</option></select></div>
+      </div>
+      <div>
+        <div class="tempwrap">
+          <div class="tempscale"><div class="needle" id="dash_needle" style="left:18%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--grey);margin-top:4px">
+            <span>0 钻石底</span><span>25 婴儿底</span><span>65 合理上沿</span><span>100 地球顶</span>
+          </div>
+        </div>
+        <div style="text-align:center;margin:6px 0"><span class="tempnum" id="dash_temp">--</span> <span style="color:var(--grey)">大霄温度</span></div>
+        <div class="kv"><span>估值温度</span><b id="dash_vt">--</b></div>
+        <div class="kv"><span>资金温度</span><b id="dash_ct">--</b></div>
+        <div class="kv"><span>情绪温度</span><b id="dash_et">--</b></div>
+        <div class="kv"><span>底部区间</span><b id="dash_zone">--</b></div>
+        <div class="kv"><span>操作基调</span><b id="dash_act">--</b></div>
+        <p class="note" id="dash_concl" style="margin-top:10px"></p>
+      </div>
+    </div>
+    <div class="pe-block">
+      <div class="pe-update-bar">
+        <span class="pe-dot"></span>
+        数据更新时间：<b id="indexPeUpdated">加载中…</b>
+        <span class="pe-src">｜ 数据源：乐咕 · 中证指数公司 · 蛋卷估值（后台自动采集）</span>
+      </div>
+      <h3>📉 指数 PE 历史分位（市值加权 TTM）</h3>
+      <p class="sub">市盈率历史走势与当前分位（上市以来 / 近1月 / 港股可用历史）。<b>分位越低 = 相对自身历史越便宜</b>。数据源：乐咕（上市以来全历史，上证50 / 沪深300 / 中证500 / 中证1000）、中证指数公司（近1月窗口，上证综指 / 全A / 北证50）、蛋卷估值（恒生指数 2016 年以来、恒生科技 2020 年以来的港股 PE 全历史）。各指数窗口不同，跨市场横向比较仅供参考。</p>
+      <div class="pe-grid" id="peGrid"><span class="loading">加载中…</span></div>
+      <h3 style="margin-top:22px">💰 指数股息率（分红）变化</h3>
+      <p class="sub">近1月股息率走势（中证指数公司源，覆盖 上证综指 / 沪深300 / 中证500 / 全A / 上证50 / 北证50 等 A 股宽基；港股指数暂无免费股息率时序，不展示）。</p>
+      <div class="pe-grid" id="divGrid"><span class="loading">加载中…</span></div>
+    </div>
+  </div>
+</section>
+<section class="sect" id="s13"><div class="card"><h2>大宗商品 · 全球产地与交易所库存</h2><div class="public-controls"><label>品类 <select id="commodityChoice"></select></label></div>
+<p id="commoditySource" class="note"></p><div id="commodityProduction" class="table-scroll"></div>
+<h3>交易所库存</h3><p class="note" id="commodityDate"></p><div id="commodityInventory" class="table-scroll"></div></div></section>
+<section class="sect" id="s7"><div class="card"><h2>财联社电报</h2><div class="public-controls"><label>搜索 <input id="newsQuery" type="search" placeholder="关键词"></label>
+<label><input id="newsKey" type="checkbox"> 只看重点</label><span class="note" id="newsStamp"></span></div><div id="publicNews"></div></div></section>
+<section class="sect" id="s9">
+  <div class="card">
+    <h2>🛟 救市进度研判（水皮 + 李大霄 框架）</h2>
+    <p id="rescueUpdated" class="sub"></p>
+    <p class="note">救市不是某一天放大招，而是「先动嘴 → 再动货币政策 → 再松交易端 → 再动真金白银 → 最后制度化」的递进过程。系统每天 9:00 / 21:00 借助 DeepSeek 读取财联社电报等新闻，研判当前走到第几步、每步落地程度。</p>
+    <div id="rescueOverall" class="calc" style="font-size:15px;line-height:1.7"></div>
+  </div>
+  <div class="card">
+    <h2>救市五步 · 当前进度</h2>
+    <div id="rescueConsensus" class="calc" style="font-size:14px;line-height:1.7;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:#fafbfe"></div>
+    <div id="rescueSteps" class="rescue-steps"></div>
+  </div>
+  <div class="card">
+    <h2>佐证新闻（财联社电报）</h2>
+    <div id="rescueNews" class="cls-list"></div>
+  </div>
+</section>
+<section class="sect" id="s0">
+  <div class="card">
+    <h2>一、九字真言 & 三大原则</h2>
+    <div class="law">
+      <div class="item"><h3>九字真言</h3><p>做好人、买好股、得好报。好人=不造假/不坑散户/对社会有正贡献；好股=低估值、稳盈利、高分红的龙头蓝筹；好报=时间给长期主义者的复利。</p></div>
+      <div class="item"><h3>三大原则</h3><p>余钱投资 · 理性投资 · 价值投资。只用 3~5 年不用的闲钱，绝不加杠杆、不卖房炒股、不借贷。</p></div>
+      <div class="item"><h3>好公司五维</h3><p>对客户好、对员工好、对股东好、对社会好、对自然好。</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>二、摘水果时间轴（入场点 / 摘苹果 的农事隐喻）</h2>
+    <p class="sub">大霄用农事比喻买卖：低位像「播种」，高位像「摘熟苹果」，泡沫时像「保护胜利果实」。</p>
+    <table class="axis">
+      <tr><th>年份</th><th>大霄说法</th><th>农事隐喻</th><th>对应操作</th></tr>
+      <tr><td>2000</td><td>摘荔枝</td><td>选已成熟、可收获的果实</td><td>收获 / 止盈</td></tr>
+      <tr><td>2005</td><td>播种</td><td>长期布局有潜力的种子</td><td>建仓布局</td></tr>
+      <tr><td>2006</td><td>不拔青苗</td><td>给标的足够时间成长</td><td>耐心持有</td></tr>
+      <tr><td>2007</td><td>摘熟苹果</td><td>选成熟、低风险的机会</td><td>止盈离场（6124点）</td></tr>
+      <tr><td>2012</td><td>校花/钻石底</td><td>选好质地、极低估值的标的</td><td>重仓优质蓝筹（PE≈10倍）</td></tr>
+      <tr><td>2015</td><td>婴儿底/地球顶</td><td>蓝筹低估=机会，高估=风险</td><td>买蓝筹 / 卖题材（5178点）</td></tr>
+      <tr><td>2018</td><td>少年底</td><td>蓝筹底部逐级提高</td><td>分批布局（2440点）</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>三、好股票五指标 & 黑五类</h2>
+    <p class="sub">好股票五指标：龙头地位、业绩稳定、高分红、估值合理、治理规范。黑五类坚决远离：小盘股、次新股、绩差股、题材股、伪成长股。</p>
+    <table>
+      <tr><th>维度</th><th>评判要点</th><th>归类</th><th>动作</th></tr>
+      <tr style="background:#C6EFCE"><td>龙头地位</td><td>行业前几名，别人倒下它还能活</td><td>好股票指标</td><td>拥抱</td></tr>
+      <tr style="background:#C6EFCE"><td>业绩稳定</td><td>利润年年有、波动小</td><td>好股票指标</td><td>拥抱</td></tr>
+      <tr style="background:#C6EFCE"><td>高分红</td><td>真金白银分钱给股东</td><td>好股票指标</td><td>拥抱</td></tr>
+      <tr style="background:#C6EFCE"><td>估值合理</td><td>PE/PB 不高，价格不跑在价值前</td><td>好股票指标</td><td>拥抱</td></tr>
+      <tr style="background:#C6EFCE"><td>治理规范</td><td>管理层靠谱、财务透明</td><td>好股票指标</td><td>拥抱</td></tr>
+      <tr style="background:#FFC7CE"><td>小盘/次新/绩差/题材/伪成长</td><td>易操纵、解禁暴跌、退市、讲故事</td><td>黑五类</td><td>坚决远离</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>四、四大风向标 & 情绪四信号（反向指标）</h2>
+    <div class="grid2">
+      <div>
+        <p class="sub"><b>四大风向标（判大势）</b></p>
+        <div class="kv"><span>上市公司增减持</span><b>增持/回购=底，清仓减持=顶</b></div>
+        <div class="kv"><span>估值（整体PE）</span><b>≈10倍=钻石底；>50~70倍=顶</b></div>
+        <div class="kv"><span>汇金公司</span><b>出手入场=底，退出=顶</b></div>
+        <div class="kv"><span>社保基金</span><b>百亿增持=底，悄然退出=顶</b></div>
+      </div>
+      <div>
+        <p class="sub"><b>情绪四信号（反向）</b></p>
+        <div class="kv"><span>新开户数</span><b>门可罗雀=买，排队开户=卖</b></div>
+        <div class="kv"><span>融资余额</span><b>持续萎缩=买，飙升=卖</b></div>
+        <div class="kv"><span>基金发行</span><b>卖不动=买，秒光=卖</b></div>
+        <div class="kv"><span>成交额</span><b>地量=买，天量=卖</b></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">大霄金句：『底部不是点，是一个区域；好股票，越跌越买。』『地球顶不是预测，是常识——人人赚钱的时候，风险已经来了。』『救市救的是好股票、核心资产、回购股，不是烂股票。』『寒冬中送温暖，盛夏中送清凉。』</p>
+  </div>
+  <div class="card">
+    <h2>五、第三版新增 · 好公司五标准（五善）</h2>
+    <p class="sub">大霄在第三版强调：满足以下五条只是<b>好公司</b>；好股票 = 好公司被市场情绪低估、价格远低于内在价值时。五善排序：客户第一、员工第二、股东第三、社会第四、自然第五。</p>
+    <table>
+      <tr><th>五善维度</th><th>评判要点</th><th>反面（对应黑五类特征）</th></tr>
+      <tr><td>善待客户</td><td>提供优质产品与服务，不营销割韭菜</td><td>靠炒作、坑消费者</td></tr>
+      <tr><td>善待员工</td><td>合理薪酬与成长空间，双向成就</td><td>压榨、低薪、频繁裁员</td></tr>
+      <tr><td>善待股东</td><td>不造假不掏空，盈利稳时积极分红、不随意圈钱</td><td>财务造假、恶意增发</td></tr>
+      <tr><td>善待社会</td><td>守法纳税、创造就业、承担社会责任</td><td>灰色手段牟利、违法违规</td></tr>
+      <tr><td>善待自然</td><td>绿色发展、兼顾收益与环保</td><td>高污染高排放、无视环保</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>六、第三版新增 · 好价格先于好公司 &amp; 少交易</h2>
+    <p class="sub">好股票 + 好价格 = 好投资。再优秀的公司，5178 点买中石油也套十年；钻石底买也有安全边际。判断「好价格」的硬尺子：PE/PB 历史分位、股息率、产业资本增减持。</p>
+    <div class="law">
+      <div class="item"><h3>好价格优先</h3><p>一块钱的东西 5 毛买才叫价值投资；好公司也要好价格，估值分位与股息率是硬尺子。</p></div>
+      <div class="item"><h3>少交易</h3><p>交易的最高境界是少交易。A股「一赚二平七亏」，财富从着急的人转移到有耐心的人；选对底仓后，持有是金、折腾是亏。</p></div>
+      <div class="item"><h3>财富转移</h3><p>频繁交易、追涨杀跌的过程，本质是财富从着急的人手里，转移到有耐心的人手里。</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>七、第三版新增 · 三心与资金安全红线</h2>
+    <div class="grid2">
+      <div>
+        <p class="sub"><b>三心（全程心态）</b></p>
+        <div class="kv"><span>信心</span><b>A股长期向上，熊市低迷只是周期，别在底部丧失信心</b></div>
+        <div class="kv"><span>耐心</span><b>磨底与价值回归需时，拒绝频繁短线，耐心持有优质资产</b></div>
+        <div class="kv"><span>平常心</span><b>高位淡泊、低位勇敢，接受震荡、不情绪化操作</b></div>
+      </div>
+      <div>
+        <p class="sub"><b>资金安全红线</b></p>
+        <div class="kv"><span>三不</span><b>不加杠杆、不全职炒股、不退学炒股</b></div>
+        <div class="kv"><span>闲钱</span><b>只用 3~5 年不急用的钱，严禁卖房/借贷/动用应急资金</b></div>
+        <div class="kv"><span>匹配</span><b>区分低/中/高风险，预留家庭备用金，匹配自身承受力</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>八、我眼中的大势实录（2007—2024）</h2>
+    <p class="sub">第三版独家新增：收录作者自 2007 年至 2024 年对股市走势的观点摘录。大霄的「底/顶」命名是仓位管理艺术，核心是把估值与情绪当尺子——底是区域不是点，不求精准抄底逃顶，只求不犯致命错误。以下实录与「一、九字真言」至「七、三心红线」共同构成完整的大霄法则体系。</p>
+    <table class="axis">
+      <tr><th>时间</th><th>大霄说法</th><th>背景/点位</th><th>逻辑与结果</th></tr>
+      <tr><td>2007</td><td>摘荔枝</td><td>大牛市顶峰（6124）</td><td>选已成熟可收获的果实 → 收获/止盈</td></tr>
+      <tr><td>2008.10</td><td>融冰之旅启程</td><td>金融危机后大底</td><td>长期布局，A股融冰之旅已经启程</td></tr>
+      <tr><td>2012</td><td>钻石底</td><td>上证≈2132</td><td>蓝筹极具价值，但之后仍磨底数月</td></tr>
+      <tr><td>2015.6</td><td>地球顶</td><td>上证≈5178</td><td>提示泡沫风险，随后股灾，一战成名</td></tr>
+      <tr><td>2015.8</td><td>婴儿底</td><td>上证≈2850</td><td>急跌后政策与估值双托底，分批接筹</td></tr>
+      <tr><td>2016</td><td>儿童底</td><td>熔断后修复</td><td>反复确认底部区域</td></tr>
+      <tr><td>2018</td><td>少年底</td><td>上证≈2440</td><td>大熊市底部，蓝筹重心逐级提高</td></tr>
+      <tr><td>2020</td><td>青春底</td><td>疫情后复苏</td><td>长期资金持续流入，核心资产受益</td></tr>
+      <tr><td>3000点</td><td>未来的地平线</td><td>3000 点附近拉锯</td><td>「珍惜 3000 点以下的宝贵时光」</td></tr>
+      <tr><td>2024</td><td>核心资产重估</td><td>收录至 2024 观点</td><td>中国核心资产被全球资金争抢，长期看多国运</td></tr>
+    </table>
+    <p class="note" style="margin-top:12px">注：以上为书中观点摘录的整理示意。大霄自己坦言，逆向判断注定与主流舆论相悖，但不会因短期涨跌推翻「估值 + 政策 + 资金 + 情绪」的大势框架。底部是区域不是点，投资比拼认知与心态，乐观者才能穿越牛熊。</p>
+  </div>
+</section></main><footer class="footer">公开市场数据仅供研究参考。各指标的数据日期和更新频率以对应图表为准。</footer></body></html>

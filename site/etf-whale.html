@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://qt.gtimg.cn https://web.ifzq.gtimg.cn https://www.jzzglod.site; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><script src="/js/browser-market.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汪汪队 ETF 跟踪器 · 公开市场看板</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/whale.css">
+<script defer src="/js/whale-detail.js"></script></head>
+<body><main class="whale-detail">
+<header><a href="/?tab=s15">← 返回长期追踪</a><h1>汪汪队 ETF 跟踪器</h1><p>跟踪 20 只核心 ETF 与 4 只扩展标的的公开行情和份额。</p></header>
+<section class="card"><div class="wh-tools"><h2>市场复盘</h2><button type="button" id="refresh">立即更新</button></div>
+<p id="whStatus" role="status">正在读取行情…</p><div id="whStats" class="wh-stats"></div></section>
+<section class="card"><div class="wh-tools"><h2>ETF 份额变化</h2><label>时间范围 <select id="whDays"><option value="60">近 3 月</option><option value="120">近 6 月</option><option value="242" selected>近 1 年</option><option value="750">近 3 年</option><option value="1250">近 5 年</option></select></label></div>
+<p>蓝线为加仓指数（区间首日 = 100），红、绿柱分别表示当日净申购和净赎回（亿份）。</p>
+<div id="whPlot" aria-label="基金份额和加仓指数走势图"></div><p id="whPlotInfo"></p></section>
+<section class="card"><div class="wh-tools"><h2>ETF 明细</h2><label>观察范围 <select id="whGroup"><option value="all">全部 24 只</option><option value="core">核心 ETF 20 只</option><option value="extra">扩展观察 4 只</option></select></label></div>
+<div class="wh-scroll"><table><thead><tr><th>代码</th><th>ETF / 跟踪指数</th><th>规模<br>亿元</th><th>成交额<br>亿元</th><th>成交额<br>/ 20日均额</th><th>近30日<br>成交额</th><th>主动净买入<br>亿元</th><th>涨跌幅<br>%</th><th>行情份额（亿份）<br>申赎金额（亿元）</th></tr></thead><tbody id="whRows"></tbody></table></div></section>
+<section class="card"><h2>数据口径</h2><p>复盘汇总使用核心观察池的 20 只 ETF。主动净买入由（外盘 − 内盘）÷（外盘 + 内盘）× 成交额估算，涨跌幅按各基金规模加权。成交倍数以当日前 20 个交易日的日均成交额作基准。</p><p>表内申赎金额估算 = 两次行情快照的份额差 × 现价。同市场至少 70% 的标的份额与上一快照相同，显示「份额源未日更」。图中净申赎采用沪深交易所披露的份额（亿份）。份额变化反映基金整体申赎，无法识别具体投资人。基金份额折算可能造成明显跳变。</p></section>
+</main></body></html>

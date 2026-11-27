@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://qt.gtimg.cn https://web.ifzq.gtimg.cn https://www.jzzglod.site; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><script src="/js/browser-market.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上证指数与 850 日中枢 · 全市场行情观测</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/observer.css">
+<script defer src="/js/market_extra.js"></script><script defer src="/js/observer-detail.js"></script></head>
+<body><main id="observerDetail">
+  <header><a href="/?tab=s15">← 长期追踪</a><h1>全市场行情观测</h1></header>
+  <section class="card"><h2>上证指数与 850 日中枢</h2>
+    <div class="ipo-toolbar"><div id="moScale" class="seg mo-scale" role="group" aria-label="时间尺度"></div>
+      <span class="data-update-bar" id="moStatus">正在获取收盘数据…</span><button id="moRefresh" type="button">立即更新</button></div>
+    <div class="ipo-stats" id="moStats"></div>
+    <div class="ipo-chart-wrap" id="moChartWrap"><div class="ipo-chart mo-chart" id="moChart"></div><div class="ipo-tooltip" id="moTooltip" hidden></div></div>
+    <div class="ipo-legend"><span><i class="lg-line mo-lg-line"></i>上证指数收盘</span><span><i class="lg-partial mo-lg-ma"></i>850 日均线</span><span>阴影为均线上下 20%</span></div>
+    <p class="note" id="moFoot"></p>
+  </section>
+  <div class="obs-grid">
+    <section class="card"><h2>近十年价格分位</h2><p><strong id="moPercentile">—</strong></p><progress id="moGauge" max="100" value="0" aria-label="近十年收盘价格分位"></progress><p class="note" id="moPercentileNote"></p></section>
+    <section class="card"><h2>多周期涨跌</h2><div id="moChanges" class="obs-returns"></div><p class="note">按最近 1、5、21、63、243 个交易日的收盘价计算。</p></section>
+  </div>
+  <section class="card"><h2>近 24 周中枢偏离</h2><div id="moWeekly" class="obs-bars"></div><p class="note">取每周最后一个已有收盘价，显示其相对当日 850 日均线的偏离。</p></section>
+  <section class="card"><h2>近 10 个交易日沪深成交额</h2><div id="moTurnover" class="obs-bars"></div><p class="note" id="moTurnoverNote"></p></section>
+  <p class="note">历史收盘价来自本站上证危机图谱，近期日线由腾讯财经更新。沪深成交额取自市场观测的两市成交额数据。</p>
+</main></body></html>
