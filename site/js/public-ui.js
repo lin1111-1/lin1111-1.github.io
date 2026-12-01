@@ -179,10 +179,11 @@
   async function refreshCommodities() {
     const [supply, prices] = await Promise.allSettled([json('/api/commodity-public'),Promise.all([window.marketSeries.load(),window.marketSeries.archive('commodity')])]);
     if (supply.status === 'fulfilled') commodities = supply.value;
-    const select = id('commodityChoice'), selected = select.value || 'gold';
+    const select = id('commodityChoice');
     const choices = {...(commodities?.categories || {}), ...window.marketSeries.choices};
+    const selected = select.value || new URLSearchParams(location.search).get('commodity');
     select.replaceChildren(...Object.entries(choices).map(([key,value]) => new Option(value.name,key)));
-    select.value = selected;
+    select.value = Object.hasOwn(choices,selected) ? selected : 'gold';
     renderCommodity();
     if (supply.status === 'rejected' || prices.status === 'rejected') throw Error('部分商品数据暂不可用');
   }

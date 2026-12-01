@@ -22,7 +22,7 @@ MOA = "https://scs.moa.gov.cn/jcyj/"
 REFERENCE = "https://www.jzzglod.site/new.html"
 NOW = datetime.now(timezone(timedelta(hours=8)))
 DAY = NOW.date().isoformat()
-FUTURES = {"gold": "AU0", "silver": "AG0", "copper": "CU0", "oil": "SC0",
+FUTURES = {"gold": "AU0", "silver": "AG0", "copper": "CU0", "aluminum": "AL0", "oil": "SC0",
            "coal": "JM0", "soybean": "A0", "lithium": "LC0", "brent": "OIL"}
 INDEXES = {"hsi": "hkHSI", "sp": "us.INX", "nas": "us.IXIC", "dow": "us.DJI",
            "shvol": "sh000001", "szvol": "sz399106"}

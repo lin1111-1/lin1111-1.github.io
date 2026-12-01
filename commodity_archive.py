@@ -29,6 +29,7 @@ MONTHLY = {
     "gold": ("Gold", "国际黄金", "美元/金衡盎司", "($/troy oz)"),
     "silver": ("Silver", "国际白银", "美元/金衡盎司", "($/troy oz)"),
     "copper": ("Copper", "国际铜", "美元/吨", "($/mt)"),
+    "aluminum": ("Aluminum", "国际铝", "美元/吨", "($/mt)"),
     "soybean": ("Soybeans", "国际大豆", "美元/吨", "($/mt)"),
     "coal": ("Coal, Australian", "澳大利亚动力煤", "美元/吨", "($/mt)"),
     "oil": ("Crude oil, average", "国际原油均价", "美元/桶", "($/bbl)"),
@@ -37,6 +38,7 @@ MONTHLY = {
 BRENT_START = "1979-01"
 BRENT_NOTE = "世行较早版本从1979年1月列出独立布伦特月价，采用该月作为起点。"
 DOMESTIC = {"gold": ("沪金", "元/克"), "silver": ("沪银", "元/千克"), "copper": ("沪铜", "元/吨"),
+            "aluminum": ("沪铝", "元/吨"),
             "coal": ("焦煤", "元/吨"), "soybean": ("黄大豆一号", "元/吨"), "lithium": ("碳酸锂", "元/吨"),
             "oil": ("上海原油", "元/桶"), "brent": ("布伦特 CFD", "美元/桶")}
 
@@ -136,6 +138,8 @@ def monthly(workbook, url):
                                         url, "月均", values)
         if category == "brent":
             data["wb_brent"]["note"] = BRENT_NOTE
+        if category == "aluminum":
+            data["wb_aluminum"]["note"] = "伦敦金属交易所原铝锭（纯度至少 99.7%），2005 年起使用结算价，此前使用现货价。"
     return data
 
 
@@ -227,7 +231,11 @@ def main():
         daily = json.loads(OUT.with_name("market-series.json").read_text("utf8"))["series"]["pork"]["points"]
         old = dict(series.get("pork", {}).get("points", [])) | dict(daily)
         update("pork", lambda: pork(old.items()))
-    if args.backfill or archive.get("monthlyChecked") != DAY:
+    else:
+        for key in FUTURES:
+            if key not in series:
+                update(key, lambda: contract(key)[1])
+    if args.backfill or archive.get("monthlyChecked") != DAY or any("wb_" + k not in series for k in MONTHLY):
         try:
             url = PINK_2026 if args.pink_file else pink_url()
             book = args.pink_file.read_bytes() if args.pink_file else download(url)
