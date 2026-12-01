@@ -31,6 +31,9 @@ button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;w
 .signal-more {padding:.45rem .8rem;border:1px solid #bfccd9;border-radius:6px;background:#fff;color:#194d77;cursor:pointer}
 @media(max-width:680px){.signal-grid {grid-template-columns:1fr}.signal-card {padding:13px}}
 .series-plot {display:block;width:100%;height:210px;margin:10px 0;background:white}
+.volume-question {margin:12px 0;color:#273b4f;font-size:1.05rem;font-weight:600;line-height:1.5}
+.volume-question span {white-space:nowrap}
+.volume-question strong {color:#194d77;font-size:2.5rem;line-height:1;vertical-align:middle}
 .series-legend {display:flex;flex-wrap:wrap;gap:9px 18px}
 .series-legend span {border-left:4px solid;padding-left:7px;font-size:.9rem;color:#273b4f}
 #overseasMarkets>div+div {margin-top:2rem;border-top:1px solid #dce5eb;padding-top:1rem}

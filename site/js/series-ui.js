@@ -133,7 +133,15 @@
       tableWrap.append(table,more);
       appendRows();
     };
-    host.append(controls,legend,canvas,cursor,tableWrap,element('p',note+(missing?' 长期档案暂未载入，当前展示已取得的日期。':''),'note'));
+    host.append(controls,legend,canvas);
+    if (key==='volume') {
+      const question = element('p','顶部的成交量是底部的','volume-question');
+      const ending = element('span','7-8倍');
+      ending.append(element('strong','？'));
+      question.append(ending);
+      host.append(question);
+    }
+    host.append(cursor,tableWrap,element('p',note+(missing?' 长期档案暂未载入，当前展示已取得的日期。':''),'note'));
     if(sourceUrl && sourceUrl.startsWith('https://')){
       const origin=element('a','查看价格来源');origin.href=sourceUrl;origin.target='_blank';origin.rel='noopener';
       host.append(origin);
