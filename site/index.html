@@ -221,7 +221,7 @@
     </div>
     <p class="note" id="acctFoot"></p>
   </div>
-<div class="card market-block" id="volumeWatch"><h2>沪深成交量</h2><div id="volumeTrend"></div></div></section>
+<div class="card market-block" id="volumeWatch"><h2>沪深成交量</h2><div class="public-controls"><label>市场 <select id="volumeMarket"></select></label><label>指标 <select id="volumeMetric"></select></label></div><div id="volumeTrend"></div></div></section>
 <section class="sect" id="s15">
   <div class="card market-block" id="longTermCard">
     <div class="market-card-body">
@@ -433,7 +433,7 @@
     <p class="note" id="eventsFoot"></p>
   </div>
 
-<div class="card market-block" id="dividendRates"><h2>红利股息率与十年国债收益率</h2><div id="yieldTrend"></div></div><div class="card market-block" id="priceBond"><h2>沪深300价格指数与万得二级债基</h2><div id="priceBondTrend"></div></div></section>
+<div class="card market-block" id="dividendRates"><h2>红利股息率与十年国债收益率</h2><div class="public-controls"><label>股息率口径 <select id="yieldBasis"></select></label></div><div id="yieldTrend"></div></div><div class="card market-block" id="priceBond"><h2>沪深300价格指数与万得二级债基</h2><div id="priceBondTrend"></div></div></section>
 <section class="sect" id="signals"><div class="card"><h2>股市的四大风向标</h2>
 <p class="note">按《李大霄投资战略》的四个观察对象追踪公开披露。列表按披露日期排序，可打开原文。</p>
 <p class="note" id="signalStatus" role="status">正在读取最新消息…</p>
@@ -599,7 +599,7 @@
   </div>
 </section>
 <section class="sect" id="s13"><div class="card"><h2>大宗商品</h2><div class="public-controls"><label>品类 <select id="commodityChoice"></select></label></div>
-<div id="commodityTrend"></div><div id="commoditySupply"><h3>全球产地</h3>
+<div class="public-controls"><label>报价口径 <select id="commodityBasis"></select></label></div><div id="commodityTrend"></div><div id="commoditySupply"><h3>全球产地</h3>
 <p id="commoditySource" class="note"></p><div id="commodityProduction" class="table-scroll"></div>
 <h3>交易所库存</h3><p class="note" id="commodityDate"></p><div id="commodityInventory" class="table-scroll"></div></div></div></section>
 <section class="sect" id="s7"><div class="card"><h2>财联社电报</h2><div class="public-controls"><label>搜索 <input id="newsQuery" type="search" placeholder="关键词"></label>

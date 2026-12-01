@@ -11,13 +11,32 @@
     gold:['黄金','沪金','元/克','AU0'], silver:['白银','沪银','元/千克','AG0'],
     copper:['铜','沪铜','元/吨','CU0'], coal:['煤炭','焦煤','元/吨','JM0'],
     soybean:['大豆','黄大豆一号','元/吨','A0'], lithium:['碳酸锂','碳酸锂','元/吨','LC0'],
-    oil:['国内原油','上海原油','元/桶','SC0'], brent:['布伦特原油','布伦特原油','美元/桶','OIL'],
+    oil:['原油（国内／国际）','上海原油','元/桶','SC0'], brent:['布伦特原油','布伦特原油','美元/桶','OIL'],
     pork:['猪肉','全国猪肉平均批发价','元/公斤']
   };
   const choices = Object.fromEntries(Object.entries(labels).map(([k,v]) => [k,{name:v[0]}]));
   const palette = ['#1968a5','#ac4d18','#318366'];
-  const fmt = n => Number(n).toLocaleString('zh-CN',{maximumFractionDigits:4});
+  const fmt = n => Number(n).toLocaleString('zh-CN',{maximumFractionDigits:n!==0 && Math.abs(n)<.001?8:4});
   const ranges = new Map(), observers = new WeakMap();
+  const archiveLoads = new Map(), archiveTimes = new Map(), archives = {}, historyKeys = new Set(['volume','yield','commodity']);
+  const chartState = new WeakMap();
+  const openingDay = '1990-12-19';
+  const dayMs = 86400000;
+  function archive(group) {
+    if (Date.now()-(archiveTimes.get(group)||0)<20*60000) return Promise.resolve();
+    if (!archiveLoads.has(group)) {
+      const request = fetch('/feeds/'+group+'-archive.json',{cache:'no-cache'})
+        .then(async r => {
+          if (!r.ok) throw Error('长历史暂未取得');
+          const data = await r.json();
+          if (!data.series) throw Error('长历史格式错误');
+          archives[group] = data.series;
+          archiveTimes.set(group,Date.now());
+        }).catch(() => {}).finally(() => { archiveLoads.delete(group); });
+      archiveLoads.set(group,request);
+    }
+    return archiveLoads.get(group);
+  }
   let packet, pending, loaded = 0;
   function load() {
     if (loaded && Date.now()-loaded < 30000) return Promise.resolve(packet);
@@ -32,8 +51,33 @@
       }).finally(() => { pending = null; });
     return pending;
   }
-  function line(key, name) { return {name, points:packet?.series[key]?.points || []}; }
-  function chart(host, key, title, unit, lines, note, defaultDays=90) {
+  function line(key, name) {
+    const past = Object.values(archives).find(group => group[key])?.[key]?.points || [];
+    const recent = packet?.series[key]?.points || [];
+    if (!past.length || !recent.length) return {name,points:past.length?past:recent};
+    const merged = new Map(past);
+    for (const [day,value] of recent) merged.set(day,value);
+    return {name,points:[...merged].sort((a,b)=>a[0].localeCompare(b[0]))};
+  }
+  function selector(id, labelText, options, action, initial) {
+    const select = byId(id), previous = select.value;
+    select.setAttribute('aria-label',labelText);
+    if (JSON.stringify(options)!==select.dataset.options) {
+      select.replaceChildren(...options.map(([k,v])=>new Option(v,k)));
+      if (options.some(([k])=>k===previous)) select.value = previous;
+      else if (initial) select.value = initial;
+      select.dataset.options=JSON.stringify(options);
+    }
+    select.onchange = action;
+    return select.value;
+  }
+  function chart(host, key, title, unit, lines, note, defaultDays=90, sourceUrl) {
+    const long = historyKeys.has(key);
+    const range = ranges.get(key) ?? (long ? -1 : defaultDays);
+    const missing = long && !archives[key];
+    const signature = JSON.stringify([title,unit,range,lines,note,sourceUrl,missing]);
+    if (signature===chartState.get(host)) return;
+    chartState.set(host,signature);
     observers.get(host)?.disconnect();
     host.replaceChildren(element('h3',title));
     const valid = lines.filter(l => l.points.length);
@@ -41,42 +85,62 @@
     const end = Math.max(...valid.map(l => Date.parse(l.points.at(-1)[0])));
     const controls = element('div',null,'public-controls');
     const select = element('select');
-    for (const [days,text] of [[30,'近一月'],[90,'近三月'],[365,'近一年'],[0,'全部']])
+    const options = [[30,'近一月'],[90,'近三月'],[365,'近一年']];
+    if (long) options.push([1826,'近五年'],[3652,'近十年'],[-1,'A股开市以来']);
+    options.push([0,'全部']);
+    for (const [days,text] of options)
       select.add(new Option(text,String(days)));
-    select.value = String(ranges.get(key) ?? defaultDays);
+    select.value = String(range);
     const label = element('label','区间 '); label.append(select); controls.append(label);
     const days = Number(select.value);
-    select.onchange = () => { ranges.set(key,Number(select.value)); chart(host,key,title,unit,lines,note,defaultDays); };
+    select.onchange = () => { ranges.set(key,Number(select.value)); chart(host,key,title,unit,lines,note,defaultDays,sourceUrl); };
     const legend = element('div',null,'series-legend');
     lines.forEach((l,i) => {
       const p = l.points.at(-1);
-      const item = element('span', p ? l.name+'　'+fmt(p[1])+' '+unit+' · '+p[0] : l.name+'　暂无数据');
+      const span = p && long ? l.points[0][0]+' 至 '+p[0] : p?.[0];
+      const item = element('span', p ? l.name+'　'+fmt(p[1])+' '+unit+' · '+span : l.name+'　暂无数据');
       item.style.borderColor = palette[i]; legend.append(item);
     });
     const canvas = element('canvas'); canvas.className = 'series-plot';
     canvas.setAttribute('role','img'); canvas.setAttribute('aria-label',title+'，逐日数值见下方明细');
     const cursor = element('p','点按或移动到图上查看当日数值。','note');
     const rows = new Map();
-    const shown = lines.map(l => l.points.filter(p => !days || Date.parse(p[0]) >= end-days*86400000));
+    const cutoff = days === -1 ? Date.parse(openingDay) : days ? end-days*dayMs : -Infinity;
+    const shown = lines.map(l => l.points.filter(p => Date.parse(p[0]) >= cutoff));
     shown.forEach((points,i) => points.forEach(([d,v]) => {
       if (!rows.has(d)) rows.set(d, Array(lines.length).fill(null));
       rows.get(d)[i] = v;
     }));
     const dates = [...rows.keys()].sort();
-    const tableWrap = element('details'); tableWrap.append(element('summary','查看区间明细'));
+    const tableWrap = element('details'); tableWrap.append(element('summary','查看区间明细'+(dates.length?'（'+dates.length+' 个日期）':'')));
     tableWrap.ontoggle = () => {
       if (!tableWrap.open || tableWrap.querySelector('table')) return;
       const table = element('table'), head = table.createTHead().insertRow();
       ['日期', ...lines.map(l=>l.name+'（'+unit+'）')].forEach(t=>head.append(element('th',t)));
       const body = table.createTBody();
-      [...dates].reverse().forEach(d => {
-        const row = body.insertRow(); [d,...rows.get(d).map(v=>v==null?'—':fmt(v))].forEach(t=>row.insertCell().textContent=t);
-      });
-      tableWrap.append(table);
+      let remaining = dates.length;
+      const more = element('button','显示更早的记录');
+      more.type='button';
+      function appendRows() {
+        const stop = Math.max(0,remaining-100);
+        while (remaining>stop) {
+          const d = dates[--remaining], row = body.insertRow();
+          [d,...rows.get(d).map(v=>v==null?'—':fmt(v))].forEach(t=>row.insertCell().textContent=t);
+        }
+        more.hidden = remaining===0;
+      }
+      more.onclick = appendRows;
+      tableWrap.append(table,more);
+      appendRows();
     };
-    host.append(controls,legend,canvas,cursor,tableWrap,element('p',note,'note'));
+    host.append(controls,legend,canvas,cursor,tableWrap,element('p',note+(missing?' 长期档案暂未载入，当前展示已取得的日期。':''),'note'));
+    if(sourceUrl && sourceUrl.startsWith('https://')){
+      const origin=element('a','查看价格来源');origin.href=sourceUrl;origin.target='_blank';origin.rel='noopener';
+      host.append(origin);
+    }
     const left = 62, right = 15, top = 14, bottom = 29;
     const times = dates.map(Date.parse), start = times[0], last = times.at(-1);
+    if (!dates.length) {cursor.textContent='所选区间没有披露记录。';return;}
     function draw() {
       const w = canvas.clientWidth || 320, h = 210, scale = window.devicePixelRatio || 1;
       canvas.width = Math.round(w*scale); canvas.height = Math.round(h*scale);
@@ -92,14 +156,24 @@
         ctx.beginPath(); ctx.strokeStyle='#dce5eb'; ctx.moveTo(left,yy); ctx.lineTo(w-right,yy); ctx.stroke();
       }
       [0,.5,1].forEach((f,i)=>{
-        const ix=Math.round((dates.length-1)*f);
-        ctx.textAlign=['left','center','right'][i];ctx.fillText(dates[ix],x(times[ix]),h-7);
+        const tick=start+(last-start)*f;
+        const text=new Date(tick).toISOString().slice(0,last-start>4*365*dayMs?4:10);
+        ctx.textAlign=['left','center','right'][i];ctx.fillText(text,x(tick),h-7);
       });
       shown.forEach((set,i)=>{
         ctx.beginPath(); ctx.strokeStyle=palette[i]; ctx.lineWidth=2;
-        set.forEach(([d,v],j)=>{if(j)ctx.lineTo(x(Date.parse(d)),y(v));else ctx.moveTo(x(Date.parse(d)),y(v));});
+        let previous;
+        set.forEach(([d,v])=>{
+          const t = Date.parse(d);
+          if(previous!==undefined && t-previous<=(lines[i].gapDays||45)*dayMs)ctx.lineTo(x(t),y(v));
+          else ctx.moveTo(x(t),y(v));
+          previous=t;
+        });
         ctx.stroke();
-        if(set.length===1){ctx.fillStyle=palette[i];ctx.beginPath();ctx.arc(x(Date.parse(set[0][0])),y(set[0][1]),3,0,2*Math.PI);ctx.fill();}
+        if(set.length<=45 || lines[i].markers){
+          ctx.fillStyle=palette[i];
+          for(const [d,v] of set){ctx.beginPath();ctx.arc(x(Date.parse(d)),y(v),2,0,2*Math.PI);ctx.fill();}
+        }
       });
     }
     const inspect = e => {
@@ -115,10 +189,28 @@
     if (!labels[key]) return;
     const [,name,unit,symbol] = labels[key];
     const pork=key==='pork';
+    const alternatives = Object.entries(archives.commodity || {}).filter(([id,row])=>row.category===key && id!==key && id!=='brentSpot');
+    const primary=key+':main', benchmark=alternatives.find(([id])=>id.startsWith('wb_'));
+    const firstYear=line(key==='brent'?'brentSpot':key,'').points[0]?.[0].slice(0,4);
+    const description=pork?'全国猪肉批发价':key==='brent'?'欧洲现货与 CFD':'国内主力连续期货';
+    const kind = selector('commodityBasis','报价口径',[
+      [primary,description+(firstYear?'（'+firstYear+' 起）':'')],
+      ...alternatives.map(([id,row])=>[id,row.name+' · '+row.frequency+'（'+row.points[0][0].slice(0,4)+' 起）'])],()=>commodity(key),
+      key==='brent' ? primary : (benchmark || alternatives[0])?.[0] || primary);
+    if (kind!==primary) {
+      const row = archives.commodity[kind];
+      const history=line(kind,row.name);
+      if(row.frequency==='年度') Object.assign(history,{gapDays:370,markers:true});
+      const tail=history.points.slice(-2);
+      const delta=tail.length===2 ? '较上次记录（'+tail[0][0]+'）变化 '+fmt(tail[1][1]-tail[0][1])+' '+row.unit+'。' : '';
+      chart(byId('commodityTrend'),'commodity',row.name,row.unit,[history],
+        [row.source,row.frequency,row.note,row.frequency==='年度'?'每点代表一个统计年度，缺年留空。':'月均值标在对应月末。',delta].filter(Boolean).join(' · '),90,row.url);
+      return;
+    }
     const lines = key==='brent' ? [line('brentSpot','欧洲现货'),line('brent','CFD 报价')] : [line(key,name)];
     const price=lines[0].points;
     const change=price.length>1 ? ' 较上一报价日变化 '+fmt(price.at(-1)[1]-price.at(-2)[1])+' '+unit+'（'+fmt(100*(price.at(-1)[1]/price.at(-2)[1]-1))+'%）。' : '';
-    chart(byId('commodityTrend'),'commodity',name+'价格走势',unit,lines,(
+    chart(byId('commodityTrend'),'commodity',name+'走势',unit,lines,(
       pork?'农业农村部市场与信息化司每日公布的全国农产品批发市场猪肉均价。':
       key==='brent'?'欧洲布伦特现货来自美国能源信息署（EIA）；差价合约报价来自新浪财经 OIL。下列变化按现货计算。':
       '新浪财经 · '+symbol+' 主力连续期货日线，交易时段末点可变，换月可能产生跳变。')+change);
@@ -138,16 +230,23 @@
     }));
     const today=beijing.toISOString().slice(0,10);
     if (pair.every(p=>p.date===today && p.volume>0 && Number.isFinite(p.volume))) {
-      liveVolume=[today,pair.reduce((s,p)=>s+p.volume,0),pair.map(p=>p.stamp).sort()[0]];
+      liveVolume={day:today,shvol:pair[0].volume,szvol:pair[1].volume,stamp:pair.map(p=>p.stamp).sort()[0]};
     }
   }
   async function volume() {
-    await Promise.all([load(),directVolumes().catch(()=>{})]);
+    await Promise.all([load(),archive('volume'),directVolumes().catch(()=>{})]);
+    renderVolume();
+  }
+  function renderVolume() {
+    const markets = [['both','沪深合计'],['shvol','沪市'],['szvol','深市']];
+    const market = selector('volumeMarket','成交量市场',markets,renderVolume);
+    const metric = selector('volumeMetric','成交量指标',[['qty','成交量'],['ratio','相对前60个交易日最低量']],renderVolume);
     const sz=new Map(line('szvol','').points);
-    const points=line('shvol','').points.filter(([d])=>sz.has(d)).map(([d,v])=>[d,(v+sz.get(d))/1e8]);
-    if(liveVolume && (!points.length || liveVolume[0]>=points.at(-1)[0])) {
-      if(points.at(-1)?.[0]===liveVolume[0])points.pop();
-      points.push([liveVolume[0],liveVolume[1]/1e8]);
+    const source=market==='both'?line('shvol','').points.filter(([d])=>sz.has(d)).map(([d,v])=>[d,v+sz.get(d)]):line(market,'').points;
+    const points=source.map(([d,v])=>[d,v/1e8]);
+    if(liveVolume && (!points.length || liveVolume.day>=points.at(-1)[0])) {
+      if(points.at(-1)?.[0]===liveVolume.day)points.pop();
+      points.push([liveVolume.day,(market==='both'?liveVolume.shvol+liveVolume.szvol:liveVolume[market])/1e8]);
     }
     const prior=points.slice(-61,-1);
     let summary='需至少 60 个完整交易日计算基准。';
@@ -156,15 +255,18 @@
       summary='当前为近 60 个已完成交易日最低量的 '+ratio.toFixed(2)+' 倍。基准日 '+bottom[0]+'，'+fmt(bottom[1])+' 亿手。'+
         (ratio>=8?'已达到 8 倍参考线。':ratio>=7?'已进入 7–8 倍观察区间。':'尚未达到 7 倍参考线。');
     }
-    chart(byId('volumeTrend'),'volume','沪深两市合计成交量','亿手',[{name:'成交量',points}],
-      summary+' 上证综指与深证综指成交手数相加。盘中为当日累计量，收盘后才可与完整交易日直接比较。倍数仅用于观察放量。'+
-      (liveVolume?' 盘中行情时间 '+liveVolume[2].replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3 $4:$5:$6')+'（北京时间）。':' 来源为最近发布的腾讯行情日线快照。'));
+    const ratioMode = metric==='ratio', displayName=markets.find(([k])=>k===market)[1];
+    const data = ratioMode ? points.slice(60).flatMap(([day,value],i)=>{
+      const floor=Math.min(...points.slice(i,i+60).map(p=>p[1]));
+      return floor>0?[[day,value/floor]]:[];
+    }):points;
+    chart(byId('volumeTrend'),'volume',displayName+(ratioMode?'放量倍数':'成交量'),ratioMode?'倍':'亿手',[{name:ratioMode?'放量倍数':'成交量',points:data}],
+      summary+' 沪深合计只取两市均有记录的日期。深市早期数据以万手披露至两位小数，折算精度约为 100 手。放量倍数从第 61 个有量交易日开始计算，盘中为当日累计量。'+
+      (liveVolume?' 盘中行情时间 '+liveVolume.stamp.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3 $4:$5:$6')+'（北京时间）。':' 最新数据取自已发布的日线快照。'));
   }
   async function yields() {
-    await load();
-    chart(byId('yieldTrend'),'yield','中证红利、红利低波与中国十年国债','%',
-      [line('div','中证红利 000922'),line('low','中证红利低波 H30269'),line('cn10','中国十年国债')],
-      '股息率取中证指数公司 D/P2；国债取东方财富转列的中国十年期国债收益率。Wind 股息率原始序列暂缺。',30);
+    await Promise.all([load(),archive('yield')]);
+    renderYields();
     const [equity,bond] = await Promise.all(['long-term','bond-equity'].map(async route=>{
       const r=await window.publicMarketFetch('/api/market/'+route,{cache:'no-store'});
       if(!r.ok) throw Error('历史数据暂未取得');
@@ -175,6 +277,23 @@
     if(both.length>=2) chart(byId('priceBondTrend'),'priceBond','共同起点走势','点',
       ['沪深300（000300）','二级债基（原站标注 885007.WI）'].map((name,i)=>({name,points:both.map(r=>[r[0],100*r[i+1]/both[0][i+1]])})),
       '共同基日 '+both[0][0]+' = 100，仅展示两边都有读数的日期。股票线为沪深300价格指数。债基线取参考站历史序列，尚无 Wind 原始点位独立核对。',0);
+  }
+  function renderYields() {
+    const group=archives.yield || {};
+    const options=[];
+    if(group.divTTM && group.lowTTM) options.push(['TTM','历史 TTM 股息率']);
+    options.push(['official','中证披露 · D/P2']);
+    if(group.divCashTTM && group.lowCashTTM) options.push(['CashTTM','长期参考 · 现金股息率估算（2006／2007 起）']);
+    const basis=selector('yieldBasis','股息率口径',options,renderYields,group.divCashTTM && group.lowCashTTM ? 'CashTTM' : undefined);
+    const estimates=basis==='CashTTM', official=basis==='official', suffix=official?'':basis;
+    const lines=[line('div'+suffix,'中证红利 000922'),line('low'+suffix,'中证红利低波 H30269')];
+    if(official) lines.forEach(l=>Object.assign(l,{gapDays:14,markers:true}));
+    lines.push(line('cn10','中国十年国债'));
+    const note=official?'股息率取中证按计算用股本披露的 D/P2。早期仅有部分月末观测，缺口留空。':
+      estimates?'从中证价格指数和全收益指数反推每日现金派息点数，累积过去 365 天后除以当日价格点位。指数发布前含回溯行情。':
+      (group.divTTM.method || '历史 TTM 股息率来自 Balanced Portfolio。');
+    chart(byId('yieldTrend'),'yield',estimates?'估算现金股息率与十年国债':'中证红利、红利低波与十年国债','%',
+      lines,note+' 国债线为中国十年期国债收益率。Wind 原始股息率序列暂缺。');
   }
   async function overseas() {
     await load();
@@ -218,7 +337,7 @@
       a.target='_blank';a.rel='noopener noreferrer';box.append(a);
     }
   }
-  window.marketSeries={load,choices,commodity,volume,yields,overseas,navigation};
+  window.marketSeries={load,archive,choices,commodity,volume,yields,overseas,navigation};
   document.addEventListener('DOMContentLoaded',()=>{load().catch(()=>{});});
 })();
 

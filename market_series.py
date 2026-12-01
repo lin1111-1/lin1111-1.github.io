@@ -7,6 +7,8 @@ import json
 from math import isfinite
 from pathlib import Path
 import re
+import time
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin
 import xlrd
@@ -27,7 +29,21 @@ def get(url):
     with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=12) as response:
         return response.read()
 
-def series(rows):
+def published(url, *, first_release=False):
+    for attempt in range(3):
+        try:
+            return json.loads(get(url))
+        except HTTPError as error:
+            if first_release and error.code == 404:
+                return None
+            if attempt == 2:
+                raise
+        except (OSError, ValueError):
+            if attempt == 2:
+                raise
+        time.sleep(attempt + 1)
+
+def series(rows, *, recent=True):
     values = {}
     for day, raw in rows:
         if raw is None or raw == "":
@@ -39,7 +55,8 @@ def series(rows):
             values[day] = value
     if len(values) < 2:
         raise ValueError("insufficient history")
-    return sorted(values.items())[-760:]
+    points = sorted(values.items())
+    return points[-760:] if recent else points
 
 def futures(symbol):
     if symbol == "OIL":
@@ -140,15 +157,13 @@ class Navigation(HTMLParser):
 
 def main():
     data = json.loads(OUT.read_text("utf8")) if OUT.exists() else {"series": {}}
-    try:
-        online = json.loads(get(PUBLIC))
+    online = published(PUBLIC)
+    if online:
         for k, entry in online["series"].items():
             if entry["checked"] >= data["series"].get(k, {}).get("checked", ""):
                 data["series"][k] = entry
         if online.get("navChecked", "") > data.get("navChecked", ""):
             data.update(nav=online["nav"], navChecked=online["navChecked"])
-    except Exception as exc:
-        print("using checkout snapshot:", type(exc).__name__)
     stamp = NOW.isoformat(timespec="seconds")
     try:
         nav = Navigation()
@@ -175,7 +190,9 @@ def main():
                     old = data["series"].get(key, {}).get("points", [])
                     if old and points[-1][0] < old[-1][0]:
                         raise ValueError("older upstream reading")
-                    points = series((dict(old) | dict(points)).items())
+                    # The provider request needs only the recent overlap, but future
+                    # observations must keep extending the checked-in archive.
+                    points = series((dict(old) | dict(points)).items(), recent=False)
                     data["series"][key] = {"points": points, "checked": stamp}
                     print(key, len(points), points[-1])
             except Exception as exc:

@@ -32,6 +32,7 @@ jobs:
         run: |
           python3 -m pip -q install xlrd==2.0.2
           python3 market_series.py
+          python3 -B refresh_history.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
