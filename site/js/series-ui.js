@@ -15,10 +15,15 @@
     pork:['猪肉','全国猪肉平均批发价','元/公斤']
   };
   const choices = Object.fromEntries(Object.entries(labels).map(([k,v]) => [k,{name:v[0]}]));
-  const palette = ['#1968a5','#ac4d18','#318366'];
+  const palette = ['#1968a5','#ac4d18','#318366','#804692'];
   const fmt = n => Number(n).toLocaleString('zh-CN',{maximumFractionDigits:n!==0 && Math.abs(n)<.001?8:4});
   const ranges = new Map(), observers = new WeakMap();
-  const archiveLoads = new Map(), archiveTimes = new Map(), archives = {}, historyKeys = new Set(['volume','yield','commodity']);
+  const archiveLoads = new Map(), archiveTimes = new Map(), archives = {};
+  const historyGroups = {
+    volume:['volume'],yield:['yield'],commodity:['commodity'],
+    hkindex:['overseas-indices'],usindex:['overseas-indices'],
+    rates:['hk-rates','us-treasury'],balance:['hk-balance']
+  };
   const chartState = new WeakMap();
   const openingDay = '1990-12-19';
   const dayMs = 86400000;
@@ -72,9 +77,9 @@
     return select.value;
   }
   function chart(host, key, title, unit, lines, note, defaultDays=90, sourceUrl) {
-    const long = historyKeys.has(key);
+    const long = Boolean(historyGroups[key]);
     const range = ranges.get(key) ?? (long ? -1 : defaultDays);
-    const missing = long && !archives[key];
+    const missing = long && historyGroups[key].some(group=>!archives[group]);
     const signature = JSON.stringify([title,unit,range,lines,note,sourceUrl,missing]);
     if (signature===chartState.get(host)) return;
     chartState.set(host,signature);
@@ -304,19 +309,39 @@
       lines,note+' 国债线为中国十年期国债收益率。Wind 原始股息率序列暂缺。');
   }
   async function overseas() {
-    await load();
+    await Promise.all([load().catch(()=>{}),...['overseas-indices','hk-rates','hk-balance','us-treasury'].map(archive)]);
     const host=byId('overseasMarkets');
     const configs=[
-      ['hkindex','港股 · 恒生指数','点',[line('hsi','恒生指数')],'腾讯行情，按香港交易日。'],
-      ['usindex','美股 · 三大指数','点',['sp','nas','dow'].map((k,i)=>line(k,['标普 500','纳斯达克综合','道琼斯工业'][i])),'腾讯行情，按美国当地交易日。'],
-      ['rates','港美利率','%',[line('hkbase','香港基本利率'),line('hibor','一个月港元拆息'),line('us10','美国十年国债')],'香港金管局每日货币统计；美债收益率取东方财富中美债券数据。'],
-      ['balance','香港银行体系总结余','百万港元',[line('hkbalance','收市总结余')],'香港金管局每日货币统计，按披露日期更新。']
+      ['hkindex','港股 · 恒生指数','点',[line('hsi','恒生指数')],'按香港交易日记录指数收盘点位。历史日期由腾讯行情与 Yahoo Finance 交叉核对，最新行情取自腾讯。'],
+      ['usindex','美股 · 三大指数','点',['sp','nas','dow'].map((k,i)=>line(k,['标普 500','纳斯达克综合','道琼斯工业'][i])),'按美国交易日记录价格指数收盘点位。历史来自 Yahoo Finance，道指 1990–1991 年取自 stevedata 日线档案。近期行情由腾讯更新。'],
+      ['rates','港美利率','%',[line('hkbase','香港基本利率'),line('hibor','一个月港元拆息定盘'),line('us10Cmt','美国十年期国债收益率'),line('hiborClose','一个月港元拆息收市中间价')],
+        '香港金管局分别披露香港银行公会定盘和渣打银行收市中间价，后者的公开日表止于 2012-12-31。美国十年期为美联储 H.15 恒定期限国债收益率，近期由美国财政部收益率曲线更新。']
     ];
     for(const [key,title,unit,lines,note] of configs){
       let wrap=byId('overseas-'+key);
       if(!wrap){wrap=element('div');wrap.id='overseas-'+key;host.append(wrap);}
       chart(wrap,key,title,unit,lines,note);
     }
+    let balance=byId('overseas-balance');
+    if(!balance){
+      balance=element('div');balance.id='overseas-balance';
+      const controls=element('div',null,'public-controls'), label=element('label','结算余额口径 ');
+      const select=element('select');select.id='balanceBasis';label.append(select);controls.append(label);
+      const plot=element('div');plot.id='hkBalanceTrend';
+      balance.append(controls,plot);host.append(balance);
+    }
+    renderBalance();
+  }
+  function renderBalance(){
+    const basis=selector('balanceBasis','结算余额口径',[
+      ['rtgs','银行体系总结余（日线与月末）'],['legacy','旧制结算账户（月末）']
+    ],renderBalance);
+    const legacy=basis==='legacy';
+    const lines=legacy?[line('hkclearingMonthly','旧制结算账户月末余额')]:
+      [line('hkbalance','收市总结余（日线）'),line('hkbalanceMonthly','月末总结余')];
+    chart(byId('hkBalanceTrend'),'balance',legacy?'香港旧制结算账户余额':'香港银行体系总结余','百万港元',lines,
+      legacy?'香港金管局公布的结算所管理银行单一账户月末余额。1996 年 12 月结算制度变更，此处截至改制前最后一个完整月。':
+      '香港金管局公布的持牌银行结算账户总结余。月末线按自然月末标记，数值取该月最后一个结算日。');
   }
   let currentNav='';
   function navigation(active) {

@@ -12,6 +12,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin
 import xlrd
+from hk_balance_archive import recent_monthly
+from us_treasury_archive import recent as us_treasury_recent
 
 OUT = Path(__file__).parent / "site/feeds/market-series.json"
 PUBLIC = "https://lin1111-1.github.io/feeds/market-series.json"
@@ -179,6 +181,8 @@ def main():
         jobs[pool.submit(pork, data["series"].get("pork", {}).get("points", []))] = "pork"
         jobs[pool.submit(treasuries)] = "treasuries"
         jobs[pool.submit(hkma)] = "hkma"
+        jobs[pool.submit(recent_monthly)] = "hkbalanceMonthly"
+        jobs[pool.submit(us_treasury_recent)] = "us10Cmt"
         jobs[pool.submit(brent_spot)] = "brentSpot"
         for job in as_completed(jobs):
             k = jobs[job]
