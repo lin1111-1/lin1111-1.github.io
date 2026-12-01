@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://qt.gtimg.cn https://web.ifzq.gtimg.cn https://www.jzzglod.site; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><script src="/js/browser-market.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>公开市场看板 · 行情与金融危机时间线</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/public-ui.js"></script></head>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/series-ui.js"></script><script defer src="/js/public-ui.js"></script></head>
 <body><header class="topbar"><div class="topbar-row"><h1>公开市场看板</h1></div>
 <p>市场观测、长期追踪与金融危机时间线</p></header>
-<nav class="tabs" id="tabs" aria-label="栏目"><button class="tab active" type="button" data-s="s10">市场观测</button><button class="tab" type="button" data-s="s15">长期追踪</button><button class="tab" type="button" data-s="signals">四大风向标</button><button class="tab" type="button" data-s="s11">减持公司</button><button class="tab" type="button" data-s="s12">行业 ETF</button><button class="tab" type="button" data-s="s16">宏观经济</button><button class="tab" type="button" data-s="s5">全市场好股票</button><button class="tab" type="button" data-s="s2">入场点 · 摘苹果</button><button class="tab" type="button" data-s="s3">底部区间</button><button class="tab" type="button" data-s="s13">大宗商品</button><button class="tab" type="button" data-s="s7">财经电报</button><button class="tab" type="button" data-s="s9">救市进度</button><button class="tab" type="button" data-s="s0">大霄法则</button></nav><main class="wrap">
+<nav id="marketGroups" class="public-controls" aria-label="栏目分组"></nav><nav class="tabs" id="tabs" aria-label="栏目"><button class="tab active" type="button" data-s="s10">市场观测</button><button class="tab" type="button" data-s="s15">长期追踪</button><button class="tab" type="button" data-s="signals">四大风向标</button><button class="tab" type="button" data-s="s11">减持公司</button><button class="tab" type="button" data-s="s12">行业 ETF</button><button class="tab" type="button" data-s="s16">宏观经济</button><button class="tab" type="button" data-s="s17">港美市场</button><button class="tab" type="button" data-s="s5">全市场好股票</button><button class="tab" type="button" data-s="s2">入场点 · 摘苹果</button><button class="tab" type="button" data-s="s3">底部区间</button><button class="tab" type="button" data-s="s13">大宗商品</button><button class="tab" type="button" data-s="s7">财经电报</button><button class="tab" type="button" data-s="s9">救市进度</button><button class="tab" type="button" data-s="s0">大霄法则</button></nav><main class="wrap">
 <div id="refresh-strip"><nav class="atlas-links" aria-label="金融危机时间线">
 <a href="/atlas/index.html">A 股金融危机时间线（上证指数）</a><a href="/atlas/us/index.html">美股金融危机时间线（标普 500）</a>
 </nav><span id="refresh-label" role="status">每分钟检查更新</span><button id="refresh-now" type="button">立即更新</button></div>
@@ -221,7 +221,7 @@
     </div>
     <p class="note" id="acctFoot"></p>
   </div>
-</section>
+<div class="card market-block" id="volumeWatch"><h2>沪深成交量</h2><div id="volumeTrend"></div></div></section>
 <section class="sect" id="s15">
   <div class="card market-block" id="longTermCard">
     <div class="market-card-body">
@@ -433,7 +433,7 @@
     <p class="note" id="eventsFoot"></p>
   </div>
 
-</section>
+<div class="card market-block" id="dividendRates"><h2>红利股息率与十年国债收益率</h2><div id="yieldTrend"></div></div><div class="card market-block" id="priceBond"><h2>沪深300价格指数与万得二级债基</h2><div id="priceBondTrend"></div></div></section>
 <section class="sect" id="signals"><div class="card"><h2>股市的四大风向标</h2>
 <p class="note">按《李大霄投资战略》的四个观察对象追踪公开披露。列表按披露日期排序，可打开原文。</p>
 <p class="note" id="signalStatus" role="status">正在读取最新消息…</p>
@@ -521,6 +521,7 @@
   </div>
   <div id="macroWrap"><div class="card macro-empty">数据加载中…</div></div>
 </section>
+<section class="sect" id="s17"><div class="card"><h2>港美市场</h2><div id="overseasMarkets"></div></div></section>
 <section class="sect" id="s5"><div class="card"><h2>全市场好股票</h2><div class="public-controls">
 <label>市场 <select id="stockMarket"><option value="A">A 股</option><option value="HK">港股</option></select></label>
 <label>排序 <select id="stockSort"><option value="temp">估值温度</option><option value="pe">市盈率</option><option value="div">股息率</option><option value="mkt">总市值</option></select></label>
@@ -597,9 +598,10 @@
     </div>
   </div>
 </section>
-<section class="sect" id="s13"><div class="card"><h2>大宗商品 · 全球产地与交易所库存</h2><div class="public-controls"><label>品类 <select id="commodityChoice"></select></label></div>
+<section class="sect" id="s13"><div class="card"><h2>大宗商品</h2><div class="public-controls"><label>品类 <select id="commodityChoice"></select></label></div>
+<div id="commodityTrend"></div><div id="commoditySupply"><h3>全球产地</h3>
 <p id="commoditySource" class="note"></p><div id="commodityProduction" class="table-scroll"></div>
-<h3>交易所库存</h3><p class="note" id="commodityDate"></p><div id="commodityInventory" class="table-scroll"></div></div></section>
+<h3>交易所库存</h3><p class="note" id="commodityDate"></p><div id="commodityInventory" class="table-scroll"></div></div></div></section>
 <section class="sect" id="s7"><div class="card"><h2>财联社电报</h2><div class="public-controls"><label>搜索 <input id="newsQuery" type="search" placeholder="关键词"></label>
 <label><input id="newsKey" type="checkbox"> 只看重点</label><span class="note" id="newsStamp"></span></div><div id="publicNews"></div></div></section>
 <section class="sect" id="s9">

@@ -30,3 +30,12 @@ button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;w
 .signal-title {color:#194d77;display:block;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
 .signal-more {padding:.45rem .8rem;border:1px solid #bfccd9;border-radius:6px;background:#fff;color:#194d77;cursor:pointer}
 @media(max-width:680px){.signal-grid {grid-template-columns:1fr}.signal-card {padding:13px}}
+.series-plot {display:block;width:100%;height:210px;margin:10px 0;background:white}
+.series-legend {display:flex;flex-wrap:wrap;gap:9px 18px}
+.series-legend span {border-left:4px solid;padding-left:7px;font-size:.9rem;color:#273b4f}
+#overseasMarkets>div+div {margin-top:2rem;border-top:1px solid #dce5eb;padding-top:1rem}
+#marketGroups {max-width:1150px;margin:8px auto;padding:0 12px;gap:5px;flex-wrap:wrap}
+#marketGroups button {border:1px solid #c2ced7;background:white;color:#234562;border-radius:6px;padding:5px 9px;cursor:pointer}
+#marketGroups button[aria-pressed=true] {background:#204967;color:white}
+#tabs .tab[hidden], #commoditySupply[hidden] {display:none}
+#s13 details,#s17 details,#volumeTrend details,#yieldTrend details,#priceBondTrend details {overflow-x:auto}

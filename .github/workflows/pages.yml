@@ -28,6 +28,10 @@ jobs:
           packet="$RUNNER_TEMP/market-readings.json"
           curl --compressed --fail --silent --show-error --retry 2 --max-time 40 -A 'Mozilla/5.0' 'https://market-watch-atlas.lrz563661433.chatgpt.site/api/public-readings' -o "$packet"
           python3 mirror_feeds.py "$packet" site
+      - name: Refresh commodity, volume, yield and overseas series
+        run: |
+          python3 -m pip -q install xlrd==2.0.2
+          python3 market_series.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

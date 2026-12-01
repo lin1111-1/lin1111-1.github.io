@@ -164,8 +164,10 @@
     await refreshQuotes();
   }
   function renderCommodity() {
-    if (!commodities) return;
-    const key = id('commodityChoice').value, category = commodities.categories[key];
+    const key = id('commodityChoice').value, categories = commodities?.categories || {};
+    const category = categories[key === 'brent' ? 'oil' : key];
+    window.marketSeries.commodity(key);
+    id('commoditySupply').hidden = !category;
     if (!category) return;
     id('commoditySource').textContent = [category.caliber,category.sourceShort].filter(Boolean).join('　');
     table(id('commodityProduction'), ['国家或地区',category.colLabel || '年产量','占比','主要产地'],
@@ -175,11 +177,14 @@
     table(id('commodityInventory'), ['交易所','公开库存（吨）','统计口径'], (stock?.exchanges || []).map(row => [row.name,row.ton,row.note]));
   }
   async function refreshCommodities() {
-    commodities = await json('/api/commodity-public');
+    const [supply, prices] = await Promise.allSettled([json('/api/commodity-public'),window.marketSeries.load()]);
+    if (supply.status === 'fulfilled') commodities = supply.value;
     const select = id('commodityChoice'), selected = select.value || 'gold';
-    select.replaceChildren(...Object.entries(commodities.categories || {}).map(([key,value]) => new Option(value.name,key)));
-    if (commodities.categories?.[selected]) select.value = selected;
+    const choices = {...(commodities?.categories || {}), ...window.marketSeries.choices};
+    select.replaceChildren(...Object.entries(choices).map(([key,value]) => new Option(value.name,key)));
+    select.value = selected;
     renderCommodity();
+    if (supply.status === 'rejected' || prices.status === 'rejected') throw Error('部分商品数据暂不可用');
   }
   async function refresh(manual = false) {
     if (document.hidden) return;
@@ -191,11 +196,14 @@
     if (manual) id('refresh-now').disabled = true;
     try {
       if (current === 's10') {
+        jobs.push(window.marketSeries.volume());
         for (const name of ['loadMarketIPO','loadMarketAccounts','loadMarketTurnover','loadResearchCards','refreshMarketPosition']) call(name,true);
         call('loadMarketIndustry', null, true); jobs.push(rescue());
       } else if (current === 's15') {
+        jobs.push(window.marketSeries.yields());
         for (const name of ['loadMarketEvents','loadBondEquity','loadResearchCards']) call(name,true);
-      } else if (current === 'signals') jobs.push(refreshSignals());
+      } else if (current === 's17') jobs.push(window.marketSeries.overseas());
+      else if (current === 'signals') jobs.push(refreshSignals());
       else if (current === 's11') call('loadInsiderReduceView',true);
       else if (current === 's12') call('loadIndustryEtfView',true);
       else if (current === 's16') call('loadMacroView',true);
@@ -214,6 +222,7 @@
   }
   function select(tab, navigate) {
     active = tabs.some(x => x.dataset.s === tab) ? tab : 's10';
+    window.marketSeries.navigation(active);
     for (const button of tabs) {
       const selected = button.dataset.s === active;
       button.classList.toggle('active', selected);
