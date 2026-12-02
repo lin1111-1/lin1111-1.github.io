@@ -187,6 +187,48 @@
     renderCommodity();
     if (supply.status === 'rejected' || prices.status === 'rejected') throw Error('部分商品数据暂不可用');
   }
+  let sectorData;
+  const signedPct = n => (n>0?'+':'')+n.toFixed(2)+'%';
+  function renderSectors() {
+    if (!sectorData) return;
+    const order = id('sectorOrder').value;
+    const rows = [...sectorData.rows].sort((a,b) => b[order]-a[order]);
+    id('sectorRows').replaceChildren(...rows.map(row => {
+      const tr = document.createElement('tr');
+      for (const value of [row.name,signedPct(row.change),signedPct(row.alpha),row.beta.toFixed(2),(100*row.r2).toFixed(0)+'%']) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        tr.append(cell);
+      }
+      return tr;
+    }));
+  }
+  async function refreshSectors() {
+    const status = id('sectorStatus');
+    try {
+      const response = await window.fetch('/feeds/sector-alpha-beta.json',{cache:'no-cache'});
+      if (!response.ok) throw Error('行业统计暂未取得');
+      const result = await response.json();
+      if (!result.asOf || result.rows?.length!==31) throw Error('行业统计不完整');
+      sectorData = result;
+      const {start,asOf,count,omitted,benchmarkChange,rows} = result;
+      const byAlpha = [...rows].sort((a,b)=>b.alpha-a.alpha);
+      const byBeta = [...rows].sort((a,b)=>b.beta-a.beta);
+      const values = (slice,key,format)=>slice.map(r=>r.name+' '+format(r[key])).join('、');
+      const pos = rows.filter(r=>r.alpha>0).length;
+      status.textContent = '收盘数据 '+start+' 至 '+asOf+' · '+count+' 个日收益样本 · 沪深 300 '+signedPct(benchmarkChange)
+        +(omitted ? ' · 因缺数跳过 '+omitted+' 个日收益样本' : '');
+      id('sectorSummary').textContent = pos+' 个行业录得正 α。α 较高的有 '+values(byAlpha.slice(0,3),'alpha',signedPct)
+        +'，较低的有 '+values(byAlpha.slice(-2).reverse(),'alpha',signedPct)
+        +'。β 较高的有 '+values(byBeta.slice(0,2),'beta',n=>n.toFixed(2))
+        +'，β 较低的有 '+values(byBeta.slice(-2).reverse(),'beta',n=>n.toFixed(2))+'。';
+      id('sectorReadings').hidden = false;
+      renderSectors();
+    } catch (error) {
+      status.textContent = sectorData ? '本次更新未取得新数据，当前展示 '+sectorData.asOf+' 收盘统计。' : '暂时无法读取行业收盘数据。';
+      throw error;
+    }
+  }
   async function refresh(manual = false) {
     if (document.hidden) return;
     const token = ++generation;
@@ -204,6 +246,7 @@
         jobs.push(window.marketSeries.yields());
         for (const name of ['loadMarketEvents','loadBondEquity','loadResearchCards']) call(name,true);
       } else if (current === 's17') jobs.push(window.marketSeries.overseas());
+      else if (current === 'jingshui') jobs.push(refreshSectors());
       else if (current === 'signals') jobs.push(refreshSignals());
       else if (current === 's11') call('loadInsiderReduceView',true);
       else if (current === 's12') call('loadIndustryEtfView',true);
@@ -243,6 +286,7 @@
   for (const key of ['newsQuery','newsKey']) id(key).oninput = renderNews;
   for (const key of ['stockMarket','stockSort']) id(key).onchange = () => refresh();
   id('stocksQuery').oninput = renderStocks; id('commodityChoice').onchange = renderCommodity;
+  id('sectorOrder').onchange = renderSectors;
   for (const tab of ['s2','s3']) id(tab).oninput = () => edited.add(tab);
   const restore = () => select(new URLSearchParams(location.search).get('tab'), false);
   window.addEventListener('popstate', restore);

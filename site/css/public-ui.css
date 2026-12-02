@@ -42,3 +42,11 @@ button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;w
 #marketGroups button[aria-pressed=true] {background:#204967;color:white}
 #tabs .tab[hidden], #commoditySupply[hidden] {display:none}
 #s13 details,#s17 details,#volumeTrend details,#yieldTrend details,#priceBondTrend details {overflow-x:auto}
+.framework-copy p,.framework-list {max-width:78ch;line-height:1.7}
+.framework-copy h3 {margin:1.45rem 0 .5rem}
+.framework-list {padding-inline-start:1.6em}
+.framework-list li {padding:.19em 0}
+.framework-table th,.framework-table td {text-align:left;vertical-align:top}
+#jingshui .framework-table {font-variant-numeric:tabular-nums}
+#jingshui .framework-table th,#jingshui .framework-table td {white-space:nowrap}
+.framework-method {margin-top:1rem}

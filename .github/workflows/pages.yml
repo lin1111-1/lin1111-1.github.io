@@ -33,6 +33,8 @@ jobs:
           python3 -m pip -q install xlrd==2.0.2
           python3 market_series.py
           python3 -B refresh_history.py
+      - name: Refresh A-share industry alpha and beta
+        run: python3 -B sector_alpha_beta.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

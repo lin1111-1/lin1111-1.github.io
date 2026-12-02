@@ -351,6 +351,7 @@
     const groups=new Map(nav.filter(r=>r[0].startsWith('g')).map(r=>[r[0],r[2].trim()]));
     const membership=new Map(nav.filter(r=>r[0].startsWith('s')).map(r=>[r[0],r[1]]));
     membership.set('signals','g2');membership.set('s9','g0');
+    for(const tab of ['canslim','jingshui','soros']) membership.set(tab,membership.get('s0')||'g0');
     const selected=membership.get(active)||'g2';
     const sig=selected+JSON.stringify(nav);
     if(sig===currentNav)return;

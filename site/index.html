@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://qt.gtimg.cn https://web.ifzq.gtimg.cn https://www.jzzglod.site; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><script src="/js/browser-market.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>公开市场看板 · 行情与金融危机时间线</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/series-ui.js"></script><script defer src="/js/public-ui.js"></script></head>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css?v=1afa30a4b2"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/series-ui.js?v=b0c56c8e28"></script><script defer src="/js/public-ui.js?v=95daa4dbae"></script></head>
 <body><header class="topbar"><div class="topbar-row"><h1>公开市场看板</h1></div>
 <p>市场观测、长期追踪与金融危机时间线</p></header>
-<nav id="marketGroups" class="public-controls" aria-label="栏目分组"></nav><nav class="tabs" id="tabs" aria-label="栏目"><button class="tab active" type="button" data-s="s10">市场观测</button><button class="tab" type="button" data-s="s15">长期追踪</button><button class="tab" type="button" data-s="signals">四大风向标</button><button class="tab" type="button" data-s="s11">减持公司</button><button class="tab" type="button" data-s="s12">行业 ETF</button><button class="tab" type="button" data-s="s16">宏观经济</button><button class="tab" type="button" data-s="s17">港美市场</button><button class="tab" type="button" data-s="s5">全市场好股票</button><button class="tab" type="button" data-s="s2">入场点 · 摘苹果</button><button class="tab" type="button" data-s="s3">底部区间</button><button class="tab" type="button" data-s="s13">大宗商品</button><button class="tab" type="button" data-s="s7">财经电报</button><button class="tab" type="button" data-s="s9">救市进度</button><button class="tab" type="button" data-s="s0">大霄法则</button></nav><main class="wrap">
+<nav id="marketGroups" class="public-controls" aria-label="栏目分组"></nav><nav class="tabs" id="tabs" aria-label="栏目"><button class="tab active" type="button" data-s="s10">市场观测</button><button class="tab" type="button" data-s="s15">长期追踪</button><button class="tab" type="button" data-s="signals">四大风向标</button><button class="tab" type="button" data-s="s11">减持公司</button><button class="tab" type="button" data-s="s12">行业 ETF</button><button class="tab" type="button" data-s="s16">宏观经济</button><button class="tab" type="button" data-s="s17">港美市场</button><button class="tab" type="button" data-s="s5">全市场好股票</button><button class="tab" type="button" data-s="s2">入场点 · 摘苹果</button><button class="tab" type="button" data-s="s3">底部区间</button><button class="tab" type="button" data-s="s13">大宗商品</button><button class="tab" type="button" data-s="s7">财经电报</button><button class="tab" type="button" data-s="s0">大霄法则</button><button class="tab" type="button" data-s="canslim">CAN SLIM</button><button class="tab" type="button" data-s="jingshui">静水</button><button class="tab" type="button" data-s="soros">索罗斯</button><button class="tab" type="button" data-s="s9">救市进度</button></nav><main class="wrap">
 <div id="refresh-strip"><nav class="atlas-links" aria-label="金融危机时间线">
 <a href="/atlas/index.html">A 股金融危机时间线（上证指数）</a><a href="/atlas/us/index.html">美股金融危机时间线（标普 500）</a>
 </nav><span id="refresh-label" role="status">每分钟检查更新</span><button id="refresh-now" type="button">立即更新</button></div>
@@ -604,23 +604,6 @@
 <h3>交易所库存</h3><p class="note" id="commodityDate"></p><div id="commodityInventory" class="table-scroll"></div></div></div></section>
 <section class="sect" id="s7"><div class="card"><h2>财联社电报</h2><div class="public-controls"><label>搜索 <input id="newsQuery" type="search" placeholder="关键词"></label>
 <label><input id="newsKey" type="checkbox"> 只看重点</label><span class="note" id="newsStamp"></span></div><div id="publicNews"></div></div></section>
-<section class="sect" id="s9">
-  <div class="card">
-    <h2>🛟 救市进度研判（水皮 + 李大霄 框架）</h2>
-    <p id="rescueUpdated" class="sub"></p>
-    <p class="note">救市不是某一天放大招，而是「先动嘴 → 再动货币政策 → 再松交易端 → 再动真金白银 → 最后制度化」的递进过程。系统每天 9:00 / 21:00 借助 DeepSeek 读取财联社电报等新闻，研判当前走到第几步、每步落地程度。</p>
-    <div id="rescueOverall" class="calc" style="font-size:15px;line-height:1.7"></div>
-  </div>
-  <div class="card">
-    <h2>救市五步 · 当前进度</h2>
-    <div id="rescueConsensus" class="calc" style="font-size:14px;line-height:1.7;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:#fafbfe"></div>
-    <div id="rescueSteps" class="rescue-steps"></div>
-  </div>
-  <div class="card">
-    <h2>佐证新闻（财联社电报）</h2>
-    <div id="rescueNews" class="cls-list"></div>
-  </div>
-</section>
 <section class="sect" id="s0">
   <div class="card">
     <h2>一、九字真言 & 三大原则</h2>
@@ -732,5 +715,77 @@
       <tr><td>2024</td><td>核心资产重估</td><td>收录至 2024 观点</td><td>中国核心资产被全球资金争抢，长期看多国运</td></tr>
     </table>
     <p class="note" style="margin-top:12px">注：以上为书中观点摘录的整理示意。大霄自己坦言，逆向判断注定与主流舆论相悖，但不会因短期涨跌推翻「估值 + 政策 + 资金 + 情绪」的大势框架。底部是区域不是点，投资比拼认知与心态，乐观者才能穿越牛熊。</p>
+  </div>
+</section>
+<section class="sect" id="canslim"><div class="card"><article class="framework-copy"><h2>CAN SLIM</h2>
+<p>威廉·欧奈尔把选股、供求和大盘方向归纳成七个字母。</p>
+<div class="table-scroll"><table class="framework-table"><thead><tr><th scope="col">字母</th><th scope="col">含义</th><th scope="col">看什么</th></tr></thead><tbody>
+<tr><th scope="row">C</th><td>Current quarterly earnings<br>当季每股收益</td><td>看最新单季 EPS 较上年同期的增长，同时核对营收和利润来源。</td></tr>
+<tr><th scope="row">A</th><td>Annual earnings increases<br>年度盈利增长</td><td>看过去数年 EPS 的增长和稳定性，可结合净资产收益率观察盈利质量。</td></tr>
+<tr><th scope="row">N</th><td>New products, new management, new highs<br>新产品、新管理层或股价新高</td><td>找推动业绩或估值变化的新因素，结合价格形态确认市场是否认可。</td></tr>
+<tr><th scope="row">S</th><td>Supply and demand<br>供给与需求</td><td>看流通股供给、回购或增发，以及股价突破时的成交量。</td></tr>
+<tr><th scope="row">L</th><td>Leader or laggard<br>龙头还是落后者</td><td>对照同业和大盘，观察公司的经营地位与股价相对强弱。</td></tr>
+<tr><th scope="row">I</th><td>Institutional sponsorship<br>机构支持</td><td>看有哪些机构持有、持仓如何变化，并核对披露日期。</td></tr>
+<tr><th scope="row">M</th><td>Market direction<br>大盘方向</td><td>结合主要指数走势和量价表现，判断大环境是否支持新开仓。</td></tr>
+</tbody></table></div>
+<p class="note">了解方法来源可参阅 <a href="https://wjolegacy.williamoneil.com/" target="_blank" rel="noopener">William J. O’Neil 纪念网站</a>。</p>
+</article></div></section>
+<section class="sect" id="jingshui"><div class="card"><article class="framework-copy"><h2>静水</h2>
+<section aria-labelledby="jingshuiCriteria"><h3 id="jingshuiCriteria">成长股七个条件</h3>
+<ol class="framework-list">
+<li>营收、归母、扣非同比均 &gt;40%</li>
+<li>新产品或新市场驱动，且可持续</li>
+<li>单季收入、利润创历史新高</li>
+<li>每季持续超市场预期</li>
+<li>股价处于向上大趋势</li>
+<li>行业最优秀、竞争优势最大</li>
+<li>商业模式有较大持续扩张空间</li>
+</ol></section>
+<section aria-labelledby="sectorAlphaBeta"><h3 id="sectorAlphaBeta">A 股行业的 α 和 β</h3>
+<p><strong>α（阿尔法）</strong>看板块扣除大盘影响之后的表现。正 α 表示这段时间表现高于模型按其 β 推算的水平。研究公司时，可以再检查新品、份额提升、成本下降和超预期盈利能否解释这种表现。</p>
+<p><strong>β（贝塔）</strong>看板块对大盘的敏感度。β 约为 1.3 时，沪深 300 当天涨跌 1%，该板块的模型估计会同向变动约 1.3%。β 接近 0 表示线性联动较弱，β 为负表示样本内平均反向变动。</p>
+<p id="sectorStatus" class="note" role="status">正在读取行业收盘数据…</p>
+<div id="sectorReadings" hidden>
+<p id="sectorSummary"></p>
+<div class="public-controls"><label>排序 <select id="sectorOrder">
+<option value="alpha">α 从高到低</option><option value="beta">β 从高到低</option>
+<option value="change">区间涨跌从高到低</option><option value="r2">拟合度从高到低</option>
+</select></label></div>
+<div class="table-scroll"><table class="framework-table"><thead><tr>
+<th scope="col">申万一级行业</th><th scope="col">区间涨跌</th><th scope="col">区间 α</th><th scope="col">β</th><th scope="col">拟合度 R²</th>
+</tr></thead><tbody id="sectorRows"></tbody></table></div>
+</div>
+<details class="framework-method"><summary>计算口径和来源</summary>
+<p>以沪深 300 为基准，用 31 个申万一级行业最近 60 个可比的日收益样本回归。板块日涨跌率 = 日 α + β × 沪深 300 日涨跌率 + 残差。区间 α = 日截距 × 60，以百分比表示。价格指数收益未含股息和无风险利率调整。遇缺失价格时，跳过涉及该收盘价的日收益。区间涨跌按首末收盘价计算。</p>
+<p>R² 越高，样本期内模型对日波动的解释比例越高。α、β 会随窗口变化，基本面原因需用行业数据和公司披露核实。数据在交易日收盘后随来源披露更新。</p>
+<p><a href="https://www.swsresearch.com/institute_sw/allIndex/analysisIndex" target="_blank" rel="noopener">申万行业收盘</a> · <a href="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300" target="_blank" rel="noopener">沪深 300 指数口径</a> · <a href="https://gu.qq.com/sh000300" target="_blank" rel="noopener">腾讯行情</a></p>
+</details></section></article></div></section>
+<section class="sect" id="soros"><div class="card"><article class="framework-copy"><h2>索罗斯</h2>
+<h3>反身性</h3>
+<p>基本面影响市场预期和股价。股价又能通过融资、信用和经营决策反过来改变基本面。索罗斯把这两者的相互影响称为反身性。</p>
+<ol class="framework-list">
+<li><strong>向上反馈。</strong>投资者看好公司，股价上涨。公司若能以更少的股权稀释募集同样多的钱，就可以用它扩产。若订单和利润兑现，原先的乐观预期会进一步加强。</li>
+<li><strong>向下反馈。</strong>若扩产后订单跟不上，盈利预期下修，股价下跌使股权融资更难。公司可能因此推迟项目或压缩投入，进一步拖累未来盈利。</li>
+</ol>
+<h3>好公司也要有好价格</h3>
+<p>买入前要判断公司能否持续把资金变成利润，也要判断当前股价已经计入了多乐观的增长。如果股价已经反映了最顺利的情形，即使盈利还在增长，只要低于预期，估值就可能回落。</p>
+<p><strong>看一个假设。</strong>一家公司当前每股赚 2 元，股价 80 元，相当于 40 倍市盈率。一年后每股利润升到 2.5 元，盈利增长 25%。如果届时市场只愿给 25 倍，股价约为 62.5 元，比买入价低约 22%，未计分红。</p>
+<p class="note">原文见索罗斯的 <a href="https://www.opensocietyfoundations.org/uploads/2b96bb8c-e2e1-4d88-9eea-badf16d0a2b8/george-soros-financial-markets-transcript.pdf" target="_blank" rel="noopener">《金融市场》讲座</a>。估值数字用于演示买入价格如何影响回报。</p>
+</article></div></section>
+<section class="sect" id="s9">
+  <div class="card">
+    <h2>🛟 救市进度研判（水皮 + 李大霄 框架）</h2>
+    <p id="rescueUpdated" class="sub"></p>
+    <p class="note">救市不是某一天放大招，而是「先动嘴 → 再动货币政策 → 再松交易端 → 再动真金白银 → 最后制度化」的递进过程。系统每天 9:00 / 21:00 借助 DeepSeek 读取财联社电报等新闻，研判当前走到第几步、每步落地程度。</p>
+    <div id="rescueOverall" class="calc" style="font-size:15px;line-height:1.7"></div>
+  </div>
+  <div class="card">
+    <h2>救市五步 · 当前进度</h2>
+    <div id="rescueConsensus" class="calc" style="font-size:14px;line-height:1.7;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:#fafbfe"></div>
+    <div id="rescueSteps" class="rescue-steps"></div>
+  </div>
+  <div class="card">
+    <h2>佐证新闻（财联社电报）</h2>
+    <div id="rescueNews" class="cls-list"></div>
   </div>
 </section></main><footer class="footer">公开市场数据仅供研究参考。各指标的数据日期和更新频率以对应图表为准。</footer></body></html>
