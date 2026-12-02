@@ -177,7 +177,9 @@
     table(id('commodityInventory'), ['交易所','公开库存（吨）','统计口径'], (stock?.exchanges || []).map(row => [row.name,row.ton,row.note]));
   }
   async function refreshCommodities() {
-    const [supply, prices] = await Promise.allSettled([json('/api/commodity-public'),Promise.all([window.marketSeries.load(),window.marketSeries.archive('commodity')])]);
+    const [supply, prices] = await Promise.allSettled([json('/api/commodity-public'),Promise.all([
+      window.marketSeries.load(),window.marketSeries.archive('commodity'),window.marketSeries.archive('housing')
+    ])]);
     if (supply.status === 'fulfilled') commodities = supply.value;
     const select = id('commodityChoice');
     const choices = {...(commodities?.categories || {}), ...window.marketSeries.choices};

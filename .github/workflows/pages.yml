@@ -35,6 +35,8 @@ jobs:
           python3 -B refresh_history.py
       - name: Refresh A-share industry alpha and beta
         run: python3 -B sector_alpha_beta.py
+      - name: Refresh China housing prices
+        run: python3 -B housing_archive.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

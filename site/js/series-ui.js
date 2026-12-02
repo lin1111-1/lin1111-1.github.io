@@ -15,6 +15,7 @@
     pork:['猪肉','全国猪肉平均批发价','元/公斤']
   };
   const choices = Object.fromEntries(Object.entries(labels).map(([k,v]) => [k,{name:v[0]}]));
+  choices.housing = {name:'中国房价'};
   const palette = ['#1968a5','#ac4d18','#318366','#804692'];
   const fmt = n => Number(n).toLocaleString('zh-CN',{maximumFractionDigits:n!==0 && Math.abs(n)<.001?8:4});
   const ranges = new Map(), observers = new WeakMap();
@@ -22,7 +23,7 @@
   const historyGroups = {
     volume:['volume'],yield:['yield'],commodity:['commodity'],
     hkindex:['overseas-indices'],usindex:['overseas-indices'],
-    rates:['hk-rates','us-treasury'],balance:['hk-balance']
+    rates:['hk-rates','us-treasury'],balance:['hk-balance'],housing:['housing']
   };
   const chartState = new WeakMap();
   const openingDay = '1990-12-19';
@@ -34,8 +35,8 @@
         .then(async r => {
           if (!r.ok) throw Error('长历史暂未取得');
           const data = await r.json();
-          if (!data.series) throw Error('长历史格式错误');
-          archives[group] = data.series;
+          if (group==='housing' ? !data.annual?.length || !data.monthly?.length : !data.series) throw Error('长历史格式错误');
+          archives[group] = group==='housing' ? data : data.series;
           archiveTimes.set(group,Date.now());
         }).catch(() => {}).finally(() => { archiveLoads.delete(group); });
       archiveLoads.set(group,request);
@@ -91,7 +92,7 @@
     const controls = element('div',null,'public-controls');
     const select = element('select');
     const options = [[30,'近一月'],[90,'近三月'],[365,'近一年']];
-    if (long) options.push([1826,'近五年'],[3652,'近十年'],[-1,'A股开市以来']);
+    if (long) options.push([1826,'近五年'],[3652,'近十年'],[-1,key==='housing'?'1990 年以来':'A股开市以来']);
     options.push([0,'全部']);
     for (const [days,text] of options)
       select.add(new Option(text,String(days)));
@@ -199,6 +200,10 @@
     const ro=new ResizeObserver(draw); ro.observe(canvas); observers.set(host,ro);
   }
   function commodity(key) {
+    if (key==='housing') {
+      renderHousing();
+      return;
+    }
     if (!labels[key]) return;
     const [,name,unit,symbol] = labels[key];
     const pork=key==='pork';
@@ -227,6 +232,26 @@
       pork?'农业农村部市场与信息化司每日公布的全国农产品批发市场猪肉均价。':
       key==='brent'?'欧洲布伦特现货来自美国能源信息署（EIA）；差价合约报价来自新浪财经 OIL。下列变化按现货计算。':
       '新浪财经 · '+symbol+' 主力连续期货日线，交易时段末点可变，换月可能产生跳变。')+change);
+  }
+  function renderHousing() {
+    const mode=selector('commodityBasis','房价统计口径',[
+      ['housing:annual','全国新建商品房 · 年度走势'], ['housing:ytd','全国新建商品房 · 年内累计']
+    ],renderHousing);
+    const data=archives.housing;
+    const latest=data?.monthly.at(-1);
+    const year=latest?.[0].slice(0,4);
+    const months=Number(latest?.[0].slice(5,7));
+    const annual=mode==='housing:annual';
+    const lines=annual
+      ? [{name:'全年均价',points:data?.annual || [],gapDays:370}]
+      : [{name:'年内累计均价',points:data?.monthly.filter(([d])=>d.startsWith(year+'-')) || [],gapDays:65}];
+    if (annual && latest && months!==12) {
+      lines.push({name:year+' 年 1–'+months+' 月累计均价',points:[latest],markers:true});
+    }
+    chart(byId('commodityTrend'),'housing',annual?'全国新建商品房平均销售价格':'全国新建商品房年内累计均价','元/平方米',lines,
+      '国家统计局《中国统计年鉴》及房地产市场月报。均价按销售额除以销售面积，包含住宅、办公楼和商业营业用房，二手房不在统计范围内。'+
+      (annual?'全年数据标在年末，最新的未满年读数单独标出。':'各点均为当年 1 月至标注月份的累计均价。'),
+      90,latest && data.urls[latest[0]]);
   }
   let liveVolume, lastTry=0;
   async function directVolumes() {
