@@ -50,3 +50,18 @@ button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;w
 #jingshui .framework-table {font-variant-numeric:tabular-nums}
 #jingshui .framework-table th,#jingshui .framework-table td {white-space:nowrap}
 .framework-method {margin-top:1rem}
+.rotation-report {margin-top:2rem;border-top:1px solid #dce5eb;padding-top:1.1rem}
+.rotation-report section {margin-top:1.55rem}
+.rotation-report .table-scroll {overflow-x:auto;max-width:100%}
+.rotation-report table {font-variant-numeric:tabular-nums}
+.rotation-report td,.rotation-report th {white-space:nowrap}
+.rotation-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rotation-metrics div {background:#f1f6fa;border-radius:8px;padding:12px;min-width:0}
+.rotation-metrics strong {display:block;color:#182f46;font-size:1.25rem}
+.rotation-metrics span {font-size:.83rem;color:#476078}
+.rotation-params input {width:6em}
+.rotation-signal {border-left:3px solid #1968a5;background:#eef5fb;padding:10px 12px;border-radius:4px}
+.rotation-grid button {border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:.35em}
+.rotation-grid td.rotation-best {background:#d1e5f5;font-weight:700}
+.rotation-rank {margin-top:10px}
+@media(max-width:680px){.rotation-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}}

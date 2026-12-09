@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://qt.gtimg.cn https://web.ifzq.gtimg.cn https://www.jzzglod.site; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><script src="/js/browser-market.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>公开市场看板 · 行情与金融危机时间线</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css?v=1afa30a4b2"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/series-ui.js?v=2645c6fc81"></script><script defer src="/js/public-ui.js?v=36e18eb3df"></script></head>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css?v=0c3ad3cf98"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/rotation-report.js?v=c529031bd8"></script><script defer src="/js/series-ui.js?v=3ef4874808"></script><script defer src="/js/public-ui.js?v=36e18eb3df"></script></head>
 <body><header class="topbar"><div class="topbar-row"><h1>公开市场看板</h1></div>
 <p>市场观测、长期追踪与金融危机时间线</p></header>
 <nav id="marketGroups" class="public-controls" aria-label="栏目分组"></nav><nav class="tabs" id="tabs" aria-label="栏目"><button class="tab active" type="button" data-s="s10">市场观测</button><button class="tab" type="button" data-s="s15">长期追踪</button><button class="tab" type="button" data-s="rotation">科技 vs 红利</button><button class="tab" type="button" data-s="signals">四大风向标</button><button class="tab" type="button" data-s="s11">减持公司</button><button class="tab" type="button" data-s="s12">行业 ETF</button><button class="tab" type="button" data-s="s16">宏观经济</button><button class="tab" type="button" data-s="s17">港美市场</button><button class="tab" type="button" data-s="s5">全市场好股票</button><button class="tab" type="button" data-s="s2">入场点 · 摘苹果</button><button class="tab" type="button" data-s="s3">底部区间</button><button class="tab" type="button" data-s="s13">大宗商品</button><button class="tab" type="button" data-s="s7">财经电报</button><button class="tab" type="button" data-s="s0">大霄法则</button><button class="tab" type="button" data-s="canslim">CAN SLIM</button><button class="tab" type="button" data-s="jingshui">静水</button><button class="tab" type="button" data-s="soros">索罗斯</button><button class="tab" type="button" data-s="s9">救市进度</button></nav><main class="wrap">
@@ -437,9 +437,34 @@
 <section class="sect" id="rotation"><div class="card"><h2>科技 vs 红利</h2>
 <div id="rotationTrend"></div>
 <p class="note"><a href="https://www.szse.cn/disclosure/notice/general/t20100531_500454.html" target="_blank" rel="noopener">创业板指（399006）</a> · <a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/H30269factsheet.pdf" target="_blank" rel="noopener">中证红利低波动（H30269）</a></p>
-<h3>ETF 轮动策略报告</h3>
-<p><a href="https://etf-rotation-report-49716.app.workbuddy.host/ETF%E8%BD%AE%E5%8A%A8%E7%AD%96%E7%95%A5%E6%8A%A5%E5%91%8A.html" target="_blank" rel="noopener">打开 WorkBuddy 原报告</a></p>
-<p class="note">上线时，WorkBuddy 返回「链接不完整」，原报告暂无法打开。</p></div></section>
+<div class="rotation-report">
+<h2>ETF 轮动策略报告</h2>
+<p id="rotationReportStatus" class="note" role="status">正在读取回测数据…</p>
+<div id="rotationReport" hidden>
+<div id="rotationMetrics" class="rotation-metrics"></div>
+<section aria-labelledby="rotationRules"><h3 id="rotationRules">当前信号与切换规则</h3>
+<div class="public-controls rotation-params">
+<label>低阈值 <input id="rotationLow" type="number" min="0.01" max="2" step="0.01" value="0.19"></label>
+<label>高阈值 <input id="rotationHigh" type="number" min="0.01" max="2" step="0.01" value="0.32"></label>
+<label>缓冲 % <input id="rotationBuffer" type="number" min="0" max="20" step="1" value="5"></label>
+<label>执行 <select id="rotationDays"><option value="1">立即切换</option><option value="20">20 个交易日</option><option value="60" selected>60 个交易日</option><option value="120">120 个交易日</option><option value="250">250 个交易日</option><option value="soft">连续权重</option></select></label>
+</div>
+<p id="rotationSignal" class="rotation-signal"></p>
+<p id="rotationEffective" class="note"></p></section>
+<section aria-labelledby="rotationAnnualTitle"><h3 id="rotationAnnualTitle">逐年收益对比</h3>
+<div id="rotationAnnual"></div><div id="rotationYearTable" class="table-scroll"></div></section>
+<section aria-labelledby="rotationExecutionTitle"><h3 id="rotationExecutionTitle">立即切换与分批执行</h3>
+<div id="rotationExecution" class="table-scroll"></div>
+<p class="note">分批执行按实际交易日移动仓位。连续权重在两条触发线之间按比值线性调整。</p></section>
+<section aria-labelledby="rotationGridTitle"><h3 id="rotationGridTitle">阈值试算 · 42 组</h3>
+<p class="note">表内为立即切换模式的年化收益。点击任一单元格可套用该组阈值。下表按年化收益与最大回撤绝对值的比值排名。</p>
+<div id="rotationGrid" class="table-scroll"></div><div id="rotationRank" class="table-scroll rotation-rank"></div></section>
+<section aria-labelledby="rotationTradesTitle"><h3 id="rotationTradesTitle">目标仓位切换记录</h3>
+<div id="rotationTrades" class="table-scroll"></div></section>
+<details class="framework-method"><summary>回测口径</summary>
+<p>自 2014 年首个交易日起统计，以前一交易日收盘为初始基点，初始配置各 50%。当日收盘确认信号，最早在下一个交易日收盘调整。分批模式每天最多移动 1/N 的组合仓位，方向反转时从当前仓位反向调整。未交易时权重随价格波动。年化按实际日历区间计算，当年一行显示截至最新收盘的累计表现。</p>
+<p>使用 399006 和 H30269 的价格指数点位，不计分红再投资、ETF 跟踪误差、手续费及滑点。缓冲把低阈值乘以 1−缓冲比例，把高阈值乘以 1＋缓冲比例。回测表按此明确口径重新计算。</p></details>
+</div></div></div></section>
 <section class="sect" id="signals"><div class="card"><h2>股市的四大风向标</h2>
 <p class="note">按《李大霄投资战略》的四个观察对象追踪公开披露。列表按披露日期排序，可打开原文。</p>
 <p class="note" id="signalStatus" role="status">正在读取最新消息…</p>

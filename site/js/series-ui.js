@@ -147,7 +147,8 @@
       tableWrap.append(table,more);
       appendRows();
     };
-    host.append(controls,legend,canvas);
+    if (!guide.noRange) host.append(controls);
+    host.append(legend,canvas);
     if (key==='volume') {
       const question = element('p','顶部的成交量是底部的','volume-question');
       const ending = element('span','7-8倍');
@@ -155,7 +156,9 @@
       question.append(ending);
       host.append(question);
     }
-    host.append(cursor,tableWrap,element('p',note+(missing?' 长期档案暂未载入，当前展示已取得的日期。':''),'note'));
+    host.append(cursor);
+    if (!guide.noDetails) host.append(tableWrap);
+    host.append(element('p',note+(missing?' 长期档案暂未载入，当前展示已取得的日期。':''),'note'));
     if(sourceUrl && sourceUrl.startsWith('https://')){
       const origin=element('a','查看价格来源');origin.href=sourceUrl;origin.target='_blank';origin.rel='noopener';
       host.append(origin);
@@ -169,8 +172,10 @@
       canvas.width = Math.round(w*scale); canvas.height = Math.round(h*scale);
       const ctx = canvas.getContext('2d'); ctx.scale(scale,scale);
       const values = [...shown.flat().map(p => p[1]),...references.map(r=>r.value)];
+      if (guide.baseline===0) values.push(0);
       const min = Math.min(...values), max = Math.max(...values), pad = (max-min || Math.abs(max)*0.05 || 1)*0.1;
-      const x = t => left + (last===start ? 0.5 : (t-start)/(last-start))*(w-left-right);
+      const inset = guide.baseline===0 ? (w-left-right)/dates.length/2 : 0;
+      const x = t => left + inset + (last===start ? 0.5 : (t-start)/(last-start))*(w-left-right-2*inset);
       const y = v => top + (max+pad-v)/(max-min+2*pad)*(h-top-bottom);
       if (start<times[0]) {
         ctx.fillStyle='#f0f4f7';
@@ -193,7 +198,17 @@
         ctx.beginPath();ctx.strokeStyle=color;ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();
       }
       ctx.setLineDash([]);
+      if (guide.baseline===0) {
+        ctx.beginPath();ctx.strokeStyle='#7d8b98';ctx.moveTo(left,y(0));ctx.lineTo(w-right,y(0));ctx.stroke();
+      }
       shown.forEach((set,i)=>{
+        if (lines[i].bars) {
+          ctx.fillStyle=palette[i];
+          for (const [d,v] of set) {
+            ctx.fillRect(x(Date.parse(d))-inset*.57,Math.min(y(0),y(v)),inset*1.14,Math.abs(y(v)-y(0)));
+          }
+          return;
+        }
         ctx.beginPath(); ctx.strokeStyle=palette[i]; ctx.lineWidth=2;
         let previous;
         set.forEach(([d,v])=>{
@@ -210,7 +225,9 @@
       });
     }
     const inspect = e => {
-      const f = (e.clientX-canvas.getBoundingClientRect().left-left)/(canvas.clientWidth-left-right);
+      const plotWidth=canvas.clientWidth-left-right;
+      const inset=guide.baseline===0 ? plotWidth/dates.length/2 : 0;
+      const f = (e.clientX-canvas.getBoundingClientRect().left-left-inset)/Math.max(1,plotWidth-2*inset);
       const t = start + Math.max(0,Math.min(1,f))*(last-start);
       if (t<times[0]) {
         cursor.textContent='首个共同收盘日为 '+dates[0]+'，此前无可计算比值。';
@@ -402,6 +419,13 @@
       [{name:'399006 ÷ H30269',points:row?.points || []}],
       '按两条价格指数的同日收盘点位直接相除。灰色区间缺少共同点位。红利低波在 2013-12-19 发布，此前采用中证发布的回溯点位。'+levels,
       90,undefined,{start:'1990-01-01',references:[{value:.19,color:'#ac4d18'},{value:.34,color:'#318366'}]});
+    window.rotationReport.render(row?.levels,(annual,mode)=>{
+      const lines=[mode+'轮动','单持创业板指','单持红利低波'].map((name,i)=>({
+        name,points:annual.map(([day,v])=>[day,100*v[i]]),gapDays:370,bars:i===0
+      }));
+      chart(byId('rotationAnnual'),'rotationAnnual','按日收盘复算','%',lines,
+        '柱形为所选轮动方式，折线为单独持有两条指数。当年数据截至最新共同收盘。',0,undefined,{noRange:true,noDetails:true,baseline:0});
+    });
   }
   function navigation(active) {
     const nav=packet?.nav;

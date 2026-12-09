@@ -36,7 +36,7 @@ def chinext(start):
 
 def update(prior, backfill):
     old = prior.get("series", {}).get("techDividendRatio", {})
-    if old and not backfill:
+    if old.get("levels") and not backfill:
         previous_end = date.fromisoformat(old["points"][-1][0])
         start = max(FIRST_CLOSE, min(END, previous_end) - timedelta(days=45))
     else:
@@ -51,11 +51,14 @@ def update(prior, backfill):
         raise ValueError("Incomplete common closing series")
     recent = {day.isoformat(): round(tech[day] / dividend[day], 8) for day in shared}
     points = sorted((dict(old.get("points", [])) | recent).items())
-    latest = shared[-1]
-    latest_levels = [latest.isoformat(), tech[latest], dividend[latest]]
-    if points[-1][0] > latest.isoformat():
-        latest_levels = old["latestLevels"]
-    return {"checked": CHECK, "series": {"techDividendRatio": {"points": points, "latestLevels": latest_levels}}}
+    levels = {row[0]: row[1:] for row in old.get("levels", [])}
+    levels.update((day.isoformat(), [tech[day], dividend[day]]) for day in shared)
+    ordered = [[day, *prices] for day, prices in sorted(levels.items())]
+    if [day for day, _ in points] != [row[0] for row in ordered]:
+        raise ValueError("Price levels and ratio dates do not match")
+    return {"checked": CHECK, "series": {
+        "techDividendRatio": {"points": points, "latestLevels": ordered[-1], "levels": ordered}
+    }}
 
 
 def main():
@@ -66,7 +69,7 @@ def main():
     online = published(PUBLIC.rsplit("/", 1)[0] + "/" + OUT.name, first_release=True) or {}
     prior = max((local, online), key=lambda item: item.get("checked", ""))
     result = prior
-    if args.backfill or prior.get("checked") != CHECK:
+    if args.backfill or prior.get("checked") != CHECK or not prior.get("series", {}).get("techDividendRatio", {}).get("levels"):
         try:
             result = update(prior, args.backfill)
         except (OSError, ValueError, KeyError, TypeError) as error:
