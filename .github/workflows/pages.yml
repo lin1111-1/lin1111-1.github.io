@@ -37,6 +37,8 @@ jobs:
         run: python3 -B sector_alpha_beta.py
       - name: Refresh China housing prices
         run: python3 -B housing_archive.py
+      - name: Refresh technology and dividend index ratio
+        run: python3 -B rotation_archive.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

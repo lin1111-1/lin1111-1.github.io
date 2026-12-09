@@ -23,7 +23,7 @@
   const historyGroups = {
     volume:['volume'],yield:['yield'],commodity:['commodity'],
     hkindex:['overseas-indices'],usindex:['overseas-indices'],
-    rates:['hk-rates','us-treasury'],balance:['hk-balance'],housing:['housing']
+    rates:['hk-rates','us-treasury'],balance:['hk-balance'],housing:['housing'],rotation:['rotation']
   };
   const chartState = new WeakMap();
   const openingDay = '1990-12-19';
@@ -77,11 +77,11 @@
     select.onchange = action;
     return select.value;
   }
-  function chart(host, key, title, unit, lines, note, defaultDays=90, sourceUrl) {
+  function chart(host, key, title, unit, lines, note, defaultDays=90, sourceUrl, guide={}) {
     const long = Boolean(historyGroups[key]);
     const range = ranges.get(key) ?? (long ? -1 : defaultDays);
     const missing = long && historyGroups[key].some(group=>!archives[group]);
-    const signature = JSON.stringify([title,unit,range,lines,note,sourceUrl,missing]);
+    const signature = JSON.stringify([title,unit,range,lines,note,sourceUrl,missing,guide]);
     if (signature===chartState.get(host)) return;
     chartState.set(host,signature);
     observers.get(host)?.disconnect();
@@ -92,14 +92,14 @@
     const controls = element('div',null,'public-controls');
     const select = element('select');
     const options = [[30,'近一月'],[90,'近三月'],[365,'近一年']];
-    if (long) options.push([1826,'近五年'],[3652,'近十年'],[-1,key==='housing'?'1990 年以来':'A股开市以来']);
+    if (long) options.push([1826,'近五年'],[3652,'近十年'],[-1,guide.start || key==='housing'?'1990 年以来':'A股开市以来']);
     options.push([0,'全部']);
     for (const [days,text] of options)
       select.add(new Option(text,String(days)));
     select.value = String(range);
     const label = element('label','区间 '); label.append(select); controls.append(label);
     const days = Number(select.value);
-    select.onchange = () => { ranges.set(key,Number(select.value)); chart(host,key,title,unit,lines,note,defaultDays,sourceUrl); };
+    select.onchange = () => { ranges.set(key,Number(select.value)); chart(host,key,title,unit,lines,note,defaultDays,sourceUrl,guide); };
     const legend = element('div',null,'series-legend');
     lines.forEach((l,i) => {
       const p = l.points.at(-1);
@@ -107,11 +107,19 @@
       const item = element('span', p ? l.name+'　'+fmt(p[1])+' '+unit+' · '+span : l.name+'　暂无数据');
       item.style.borderColor = palette[i]; legend.append(item);
     });
+    const references = guide.references || [];
+    for (const {value,color} of references) {
+      const item = element('span','参考线 '+value.toFixed(2));
+      item.style.borderColor = color;
+      item.style.borderLeftStyle = 'dashed';
+      legend.append(item);
+    }
     const canvas = element('canvas'); canvas.className = 'series-plot';
-    canvas.setAttribute('role','img'); canvas.setAttribute('aria-label',title+'，逐日数值见下方明细');
+    canvas.setAttribute('role','img'); canvas.setAttribute('aria-label',title+
+      (references.length?'，水平参考线 '+references.map(r=>r.value.toFixed(2)).join(' 和 '):'')+'，逐日数值见下方明细');
     const cursor = element('p','点按或移动到图上查看当日数值。','note');
     const rows = new Map();
-    const cutoff = days === -1 ? Date.parse(openingDay) : days ? end-days*dayMs : -Infinity;
+    const cutoff = days === -1 ? Date.parse(guide.start || openingDay) : days ? end-days*dayMs : -Infinity;
     const shown = lines.map(l => l.points.filter(p => Date.parse(p[0]) >= cutoff));
     shown.forEach((points,i) => points.forEach(([d,v]) => {
       if (!rows.has(d)) rows.set(d, Array(lines.length).fill(null));
@@ -153,16 +161,21 @@
       host.append(origin);
     }
     const left = 62, right = 15, top = 14, bottom = 29;
-    const times = dates.map(Date.parse), start = times[0], last = times.at(-1);
+    const times = dates.map(Date.parse);
+    const start = guide.start && days === -1 ? cutoff : times[0], last = times.at(-1);
     if (!dates.length) {cursor.textContent='所选区间没有披露记录。';return;}
     function draw() {
       const w = canvas.clientWidth || 320, h = 210, scale = window.devicePixelRatio || 1;
       canvas.width = Math.round(w*scale); canvas.height = Math.round(h*scale);
       const ctx = canvas.getContext('2d'); ctx.scale(scale,scale);
-      const values = shown.flat().map(p => p[1]);
+      const values = [...shown.flat().map(p => p[1]),...references.map(r=>r.value)];
       const min = Math.min(...values), max = Math.max(...values), pad = (max-min || Math.abs(max)*0.05 || 1)*0.1;
       const x = t => left + (last===start ? 0.5 : (t-start)/(last-start))*(w-left-right);
       const y = v => top + (max+pad-v)/(max-min+2*pad)*(h-top-bottom);
+      if (start<times[0]) {
+        ctx.fillStyle='#f0f4f7';
+        ctx.fillRect(left,top,x(times[0])-left,h-top-bottom);
+      }
       ctx.font='11px system-ui'; ctx.fillStyle='#495967'; ctx.textAlign='right';
       for (let i=0;i<=4;i++) {
         const v=min-pad+(max-min+2*pad)*i/4, yy=y(v);
@@ -174,6 +187,12 @@
         const text=new Date(tick).toISOString().slice(0,last-start>4*365*dayMs?4:10);
         ctx.textAlign=['left','center','right'][i];ctx.fillText(text,x(tick),h-7);
       });
+      ctx.setLineDash([5,4]);
+      for (const {value,color} of references) {
+        const yy=y(value);
+        ctx.beginPath();ctx.strokeStyle=color;ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();
+      }
+      ctx.setLineDash([]);
       shown.forEach((set,i)=>{
         ctx.beginPath(); ctx.strokeStyle=palette[i]; ctx.lineWidth=2;
         let previous;
@@ -193,6 +212,10 @@
     const inspect = e => {
       const f = (e.clientX-canvas.getBoundingClientRect().left-left)/(canvas.clientWidth-left-right);
       const t = start + Math.max(0,Math.min(1,f))*(last-start);
+      if (t<times[0]) {
+        cursor.textContent='首个共同收盘日为 '+dates[0]+'，此前无可计算比值。';
+        return;
+      }
       const ix = times.reduce((best,v,i)=>Math.abs(v-t)<Math.abs(times[best]-t)?i:best,0);
       cursor.textContent = dates[ix]+'　'+rows.get(dates[ix]).map((v,i)=>lines[i].name+' '+(v==null?'—':fmt(v)+' '+unit)).join('　');
     };
@@ -369,6 +392,17 @@
       '香港金管局公布的持牌银行结算账户总结余。月末线按自然月末标记，数值取该月最后一个结算日。');
   }
   let currentNav='';
+  async function rotation(manual) {
+    if (manual) archiveTimes.delete('rotation');
+    await archive('rotation');
+    const row=archives.rotation?.techDividendRatio;
+    const latest=row?.latestLevels;
+    const levels=latest ? ' 最新共同收盘（'+latest[0]+'）为 '+fmt(latest[1])+' 点 ÷ '+fmt(latest[2])+' 点。' : '';
+    chart(byId('rotationTrend'),'rotation','创业板指 ÷ 红利低波','倍',
+      [{name:'399006 ÷ H30269',points:row?.points || []}],
+      '按两条价格指数的同日收盘点位直接相除。灰色区间缺少共同点位。红利低波在 2013-12-19 发布，此前采用中证发布的回溯点位。'+levels,
+      90,undefined,{start:'1990-01-01',references:[{value:.19,color:'#ac4d18'},{value:.34,color:'#318366'}]});
+  }
   function navigation(active) {
     const nav=packet?.nav;
     if(!nav) return;
@@ -376,6 +410,7 @@
     const groups=new Map(nav.filter(r=>r[0].startsWith('g')).map(r=>[r[0],r[2].trim()]));
     const membership=new Map(nav.filter(r=>r[0].startsWith('s')).map(r=>[r[0],r[1]]));
     membership.set('signals','g2');membership.set('s9','g0');
+    membership.set('rotation',membership.get('s10')||'g2');
     for(const tab of ['canslim','jingshui','soros']) membership.set(tab,membership.get('s0')||'g0');
     const selected=membership.get(active)||'g2';
     const sig=selected+JSON.stringify(nav);
@@ -396,7 +431,7 @@
       a.target='_blank';a.rel='noopener noreferrer';box.append(a);
     }
   }
-  window.marketSeries={load,archive,choices,commodity,volume,yields,overseas,navigation};
+  window.marketSeries={load,archive,choices,commodity,volume,yields,overseas,rotation,navigation};
   document.addEventListener('DOMContentLoaded',()=>{load().catch(()=>{});});
 })();
 

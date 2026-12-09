@@ -248,6 +248,7 @@
         jobs.push(window.marketSeries.yields());
         for (const name of ['loadMarketEvents','loadBondEquity','loadResearchCards']) call(name,true);
       } else if (current === 's17') jobs.push(window.marketSeries.overseas());
+      else if (current === 'rotation') jobs.push(window.marketSeries.rotation(manual));
       else if (current === 'jingshui') jobs.push(refreshSectors());
       else if (current === 'signals') jobs.push(refreshSignals());
       else if (current === 's11') call('loadInsiderReduceView',true);
