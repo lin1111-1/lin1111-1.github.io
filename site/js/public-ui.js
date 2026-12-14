@@ -231,6 +231,24 @@
       throw error;
     }
   }
+  function updateDcaExample() {
+    const field = id('dca-pe');
+    const pe = field.valueAsNumber;
+    const result = id('dca-result');
+    if (!Number.isFinite(pe) || pe <= 0 || !Number.isFinite(100 / pe)) {
+      result.textContent = '请输入正市盈率，亏损时不适用此规则。';
+      return;
+    }
+    // Compare unrounded PE against the reciprocal of each earnings-yield threshold.
+    const high = 100 / 10, low = 100 / 6.4;
+    const action = pe === high || pe === low ? '恰好在分界线上，原规则未指定操作'
+      : pe < high ? '坚持定投' : pe > low ? '卖出' : '暂停定投，继续持有';
+    const rate = 100 / pe;
+    const rounded = Number(rate.toFixed(4));
+    const display = [0, 6.4, 10].includes(rounded) && rate !== rounded
+      ? (rate > rounded ? '略高于 ' : '略低于 ') + rounded : String(rounded);
+    result.textContent = '盈利收益率 ' + display + '% · ' + action;
+  }
   async function refresh(manual = false) {
     if (document.hidden) return;
     const token = ++generation;
@@ -269,6 +287,7 @@
   }
   function select(tab, navigate) {
     active = tabs.some(x => x.dataset.s === tab) ? tab : 's10';
+    id('refresh-label').hidden = id('refresh-now').hidden = active === 'etf-dca';
     window.marketSeries.navigation(active);
     for (const button of tabs) {
       const selected = button.dataset.s === active;
@@ -290,6 +309,8 @@
   for (const key of ['stockMarket','stockSort']) id(key).onchange = () => refresh();
   id('stocksQuery').oninput = renderStocks; id('commodityChoice').onchange = renderCommodity;
   id('sectorOrder').onchange = renderSectors;
+  id('dca-pe').addEventListener('input', updateDcaExample);
+  updateDcaExample();
   for (const tab of ['s2','s3']) id(tab).oninput = () => edited.add(tab);
   const restore = () => select(new URLSearchParams(location.search).get('tab'), false);
   window.addEventListener('popstate', restore);

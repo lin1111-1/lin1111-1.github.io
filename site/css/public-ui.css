@@ -50,6 +50,34 @@ button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;w
 #jingshui .framework-table {font-variant-numeric:tabular-nums}
 #jingshui .framework-table th,#jingshui .framework-table td {white-space:nowrap}
 .framework-method {margin-top:1rem}
+#tabs.framework-tabs {flex-wrap:wrap}
+#etf-dca article {max-width:960px;margin:auto;color:#233c52;line-height:1.75;font-size:15px}
+#etf-dca h2 {font-size:20px}
+#etf-dca h3 {color:var(--navy);font-size:16px;margin:1.25em 0 .3em}
+#etf-dca p {max-width:none;margin:.55em 0}
+#etf-dca .note {color:#526476;font-size:13px}
+#etf-dca a {color:#194d77;text-underline-offset:3px}
+.dca-rules {display:table;table-layout:fixed;font-size:15px;line-height:1.6;margin:18px 0;font-variant-numeric:tabular-nums}
+.dca-rules th,.dca-rules td {border:1px solid #d1dee8;padding:12px 16px;vertical-align:middle;white-space:normal;position:static}
+.dca-rules thead th {background:#23496b}
+.dca-rules thead th:first-child {width:21%}
+.dca-rules tbody th {background:#eff5fa;color:var(--navy)}
+.dca-rules th span {display:block}
+.dca-rules strong {white-space:nowrap;color:#194d77}
+.dca-example {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:#eff5fa;padding:12px 14px;margin-top:.75em;border-radius:6px}
+.dca-example input {width:7em;max-width:100%;font:inherit;font-size:16px;color:var(--navy);padding:6px 8px;border:1px solid #a7bdd0;border-radius:5px}
+.dca-example output {color:#154b70;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#etf-dca details {border-top:1px solid #d4e1eb;padding:.85em 0;margin:0}
+#etf-dca details:first-of-type {margin-top:1.25em}
+#etf-dca summary {font-weight:600;color:var(--navy);cursor:pointer}
+@media(max-width:600px){
+  #tabs.framework-tabs .tab {flex:0 0 calc((100% - 16px) / 3);padding-inline:3px}
+  #etf-dca article {font-size:14px}
+  .dca-rules {font-size:13px;line-height:1.55}
+  .dca-rules th,.dca-rules td {padding:9px 5px}
+  .dca-rules thead th:first-child {width:65px}
+  .dca-example output {flex-basis:100%}
+}
 .investment-clock {margin:0 auto;max-width:980px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,56px)}
 .investment-clock img {display:block;width:100%;height:auto}
 .investment-clock figcaption {font-size:15px;line-height:1.75;color:#29435a}

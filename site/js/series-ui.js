@@ -435,12 +435,13 @@
     const membership=new Map(nav.filter(r=>r[0].startsWith('s')).map(r=>[r[0],r[1]]));
     membership.set('signals','g2');membership.set('s9','g0');
     membership.set('rotation',membership.get('s10')||'g2');
-    for(const tab of ['canslim','jingshui','soros','investment-clock']) membership.set(tab,membership.get('s0')||'g0');
+    for(const tab of ['canslim','jingshui','soros','investment-clock','etf-dca']) membership.set(tab,membership.get('s0')||'g0');
     const selected=membership.get(active)||'g2';
     const sig=selected+JSON.stringify(nav);
     if(sig===currentNav)return;
     currentNav=sig;
     const tabs=[...document.querySelectorAll('#tabs .tab')];
+    byId('tabs').classList.toggle('framework-tabs',selected===membership.get('s0'));
     box.replaceChildren();
     for(const [key,name] of groups) {
       const b=element('button',name);
