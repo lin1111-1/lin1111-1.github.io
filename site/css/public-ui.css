@@ -1,4 +1,47 @@
 button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;white-space:nowrap}
+#gold .au-head,#gold .au-tools,#gold .au-caption{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+#gold .au-head{justify-content:space-between;margin-bottom:12px}
+#gold h2{font-size:19px;margin:0}
+#au-latest{font-size:12px;color:#566b84;margin-right:auto}
+#au-latest strong{color:#95600b;font-size:15px}
+#gold .au-ranges{display:grid;grid-template-columns:repeat(6,1fr);background:#edf2f9;padding:3px;border-radius:8px;gap:2px}
+#gold button,#gold select{background:white;font:inherit;font-size:13px;color:var(--navy);padding:6px 10px;border:1px solid #ccd8e6;border-radius:6px;cursor:pointer}
+#gold .au-ranges button{border:0;background:transparent;white-space:nowrap}
+#gold .au-ranges button:hover{background:#dfe7f4}
+#gold .au-ranges [aria-pressed=true],#gold .au-ranges [aria-pressed=true]:hover{color:#fff;background:var(--navy)}
+#gold .au-tools,#gold .au-note,#gold .au-sources{font-size:12px;color:#52677e;line-height:1.7}
+#au-period{font-size:13px;color:#263e5c;font-weight:600;font-variant-numeric:tabular-nums;margin-right:auto}
+#gold .au-note{margin:6px 0 14px}
+#gold .au-note b{color:#ac3730}
+#gold .au-note i{font-style:normal;font-weight:600;color:#087962}
+#gold .au-row{border-top:1px solid #dde6ef;padding:12px 0 9px}
+#gold .au-row:first-child{background:linear-gradient(#fffaef,white);border-color:#ead9af}
+#gold .au-caption{gap:4px 10px;margin:0 4px 5px}
+#gold .au-caption h3{font-size:14px;margin:0;color:#243d5a;border-left:4px solid var(--ink);padding-left:8px}
+#gold .au-caption small,#gold output span{color:#597087;font-size:12px}
+#gold output{font-size:12px;color:#415367;margin-left:auto;font-variant-numeric:tabular-nums}
+#gold output strong{font-size:17px;color:var(--ink);margin-left:5px}
+#gold svg{display:block;cursor:crosshair;touch-action:pan-y;overflow:visible}
+#gold svg text{font:11px Arial,sans-serif;fill:#586d83}
+#gold .au-dot,#gold .au-cross{pointer-events:none}
+#gold .au-marker{cursor:pointer}
+#gold .au-sources{border-top:1px solid #dce5ef;padding-top:12px}
+#gold summary{color:var(--navy);cursor:pointer;font-weight:bold;font-size:13px}
+#gold .au-sources a{color:#245da0;text-underline-offset:3px}
+@media(max-width:680px){
+  #gold .au-head{gap:5px 8px}
+  #au-latest{font-size:11px}
+  #au-latest strong{font-size:13px}
+  #gold .card{padding:12px 10px}
+  #gold .au-ranges{width:100%;grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr 1fr}
+  #gold .au-ranges button{padding:8px 0;font-size:12px}
+  #au-period{width:100%}
+  #gold .au-tools{gap:6px;justify-content:space-between}
+  #gold button,#gold select{font-size:12px;padding:5px}
+  #gold output{width:100%;text-align:right}
+  #gold .au-caption small{font-size:11px}
+  #gold output strong{font-size:15px}
+}
 #refresh-strip,.atlas-links,.public-controls {display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 #refresh-strip {margin:4px 0 14px;font-size:12px;color:#536477}
 .atlas-links {margin-right:auto}

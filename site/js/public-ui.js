@@ -276,6 +276,7 @@
       else if (current === 's7') jobs.push(refreshNews());
       else if (current === 's5') jobs.push(refreshStocks());
       else if (current === 's13') jobs.push(refreshCommodities());
+      else if (current === 'gold') jobs.push(window.goldMarket.refresh(manual));
       else if (current === 's2' && (manual || !edited.has(current))) call('loadEntrySeed');
       else if (current === 's3') { if (manual || !edited.has(current)) call('loadDash'); call('loadIndexPE'); }
       const results = await Promise.allSettled(jobs);

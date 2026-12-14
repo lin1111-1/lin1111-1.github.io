@@ -33,6 +33,9 @@ jobs:
           python3 -m pip -q install xlrd==2.0.2
           python3 market_series.py
           python3 -B refresh_history.py
+      - name: Refresh international gold, real rates, broad dollar and gold demand
+        continue-on-error: true
+        run: timeout 75s python3 -B gold_archive.py
       - name: Refresh A-share industry alpha and beta
         run: python3 -B sector_alpha_beta.py
       - name: Refresh China housing prices

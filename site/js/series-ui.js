@@ -435,6 +435,7 @@
     const membership=new Map(nav.filter(r=>r[0].startsWith('s')).map(r=>[r[0],r[1]]));
     membership.set('signals','g2');membership.set('s9','g0');
     membership.set('rotation',membership.get('s10')||'g2');
+    membership.set('gold',membership.get('s13')||'g3');
     for(const tab of ['canslim','jingshui','soros','investment-clock','etf-dca']) membership.set(tab,membership.get('s0')||'g0');
     const selected=membership.get(active)||'g2';
     const sig=selected+JSON.stringify(nav);
