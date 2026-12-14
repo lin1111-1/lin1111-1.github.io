@@ -42,6 +42,9 @@ jobs:
         run: python3 -B housing_archive.py
       - name: Refresh technology and dividend index ratio
         run: python3 -B rotation_archive.py
+      - name: Refresh China investment clock from manufacturing PMI and CPI
+        continue-on-error: true
+        run: timeout 45s python3 -B economic_cycle.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

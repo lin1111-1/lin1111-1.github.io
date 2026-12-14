@@ -249,6 +249,91 @@
       ? (rate > rounded ? '略高于 ' : '略低于 ') + rounded : String(rounded);
     result.textContent = '盈利收益率 ' + display + '% · ' + action;
   }
+  const clockTable = document.querySelector('#cycle-matrix .cycle-table');
+  const clockRows = [...clockTable.tBodies[0].rows];
+  const clockDialog = id('cycle-dialog');
+  let lastCycle, cycleRequest = 0;
+  const monthLabel = m => m.slice(0,4) + ' 年 ' + Number(m.slice(5)) + ' 月';
+  function renderCycle(data, offline = false) {
+    const {month, phase, checked, pmi, cpi} = data;
+    const row = clockRows.find(r => r.dataset.phase === phase);
+    const start = Date.parse(month + '-01T00:00:00Z');
+    const prev = new Date(start - 86400000).toISOString().slice(0,7);
+    const age = Date.now() - Date.parse(checked);
+    const end = new Date(start);
+    end.setUTCMonth(end.getUTCMonth()+1);
+    if (!row || !Number.isFinite(age) || ![pmi[month], pmi[prev], cpi[month], cpi[prev]].every(v => Number.isFinite(v?.value))) {
+      throw Error('月度数据不完整');
+    }
+    const delayed = Date.now() - end > 55 * 86400000 || age > 48 * 3600000 || !data.confirmed || offline;
+    const p = pmi[month].value, c = cpi[month].value;
+    const direction = c > cpi[prev].value ? '上升' : c < cpi[prev].value ? '回落' : '持平';
+    id('cycle-result').textContent = (delayed ? '上次判断 · ' : '') + row.cells[0].textContent + ' · ' + monthLabel(month);
+    id('cycle-reason').textContent = '制造业 PMI ' + (p < 50 ? '低于' : p > 50 ? '高于' : '位于') +
+      ' 50 荣枯线，CPI 同比涨幅较上月' + direction + '。' +
+      (phase === 'early' ? 'PMI 刚回到 50 或以上，尚未满三个月。' : phase === 'late' ? 'PMI 已连续至少三个月达到 50。' : '');
+    for (const [key, readings] of [['pmi',pmi],['cpi',cpi]]) {
+      const source = readings[month].source;
+      const format = v => v.toFixed(1) + (key === 'cpi' ? '%' : '');
+      id('cycle-' + key).textContent = format(readings[month].value);
+      id('cycle-' + key + '-prev').textContent = '上月 ' + format(readings[prev].value);
+      const link = id('cycle-' + key + '-source');
+      const official = /^https:\/\/www\.stats\.gov\.cn\/sj\/zxfb\/\d{6}\/t\d+_\d+\.html$/.test(source);
+      link.href = official ? source : 'https://data.eastmoney.com/cjsj/' + key + '.html';
+      link.title = official ? '国家统计局' : '东方财富';
+    }
+    const latest = readings => Object.keys(readings).sort().at(-1);
+    let note = '按月公布，自动更新';
+    if (offline) note = '网络异常，保留上次判断';
+    else if (delayed) note = '数据待核验，仅供历史参考';
+    else if (latest(pmi) > latest(cpi)) note = monthLabel(latest(pmi)) + ' PMI 已公布，待同月 CPI';
+    else if (latest(cpi) > latest(pmi)) note = monthLabel(latest(cpi)) + ' CPI 已公布，待同月 PMI';
+    else if (latest(cpi) > month) note = '最新月份缺少连续数据，暂用上一完整期';
+    const status = id('cycle-checked');
+    status.textContent = note + ' · 数据源检查于 ' + checked.slice(0,16).replace('T',' ') + '（北京时间）';
+    status.classList.toggle('cycle-lag', delayed);
+    for (const tr of clockRows) {
+      if (!delayed && row === tr) tr.setAttribute('aria-current','true');
+      else tr.removeAttribute('aria-current');
+    }
+  }
+  async function refreshCycle() {
+    const request = ++cycleRequest;
+    try {
+      const response = await window.fetch('/feeds/economic-cycle.json?v=' + Math.floor(Date.now()/60000), {cache:'no-store'});
+      if (!response.ok) throw Error('数据源暂不可用');
+      const data = await response.json();
+      if (request !== cycleRequest) return;
+      if (lastCycle && (data.month < lastCycle.month || data.checked < lastCycle.checked)) throw Error('尚未同步');
+      renderCycle(data);
+      lastCycle = data;
+    } catch (error) {
+      if (request !== cycleRequest) return;
+      if (lastCycle) renderCycle(lastCycle, true);
+      else id('cycle-result').textContent = '数据暂不可用，请稍后刷新';
+      throw error;
+    }
+  }
+  id('cycle-copy').onclick = async function () {
+    const text = [...clockTable.rows].map(r => [...r.cells].map(c => c.textContent).join('\t')).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      this.textContent = '已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(clockTable);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      this.textContent = '已选中，请复制';
+    }
+    setTimeout(() => { this.textContent = '复制表格'; }, 2200);
+  };
+  id('cycle-expand').onclick = () => {
+    clockDialog.querySelector('div').append(clockTable);
+    clockDialog.showModal();
+  };
+  clockDialog.onclose = () => document.querySelector('.cycle-title').after(clockTable);
+
   async function refresh(manual = false) {
     if (document.hidden) return;
     const token = ++generation;
@@ -268,6 +353,7 @@
       } else if (current === 's17') jobs.push(window.marketSeries.overseas());
       else if (current === 'rotation') jobs.push(window.marketSeries.rotation(manual));
       else if (current === 'jingshui') jobs.push(refreshSectors());
+      else if (current === 'investment-clock') jobs.push(refreshCycle());
       else if (current === 'signals') jobs.push(refreshSignals());
       else if (current === 's11') call('loadInsiderReduceView',true);
       else if (current === 's12') call('loadIndustryEtfView',true);

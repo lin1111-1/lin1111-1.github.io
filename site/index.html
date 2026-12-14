@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://qt.gtimg.cn https://web.ifzq.gtimg.cn https://www.jzzglod.site; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><script src="/js/browser-market.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>公开市场看板 · 行情与金融危机时间线</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css?v=514cbff70e"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/rotation-report.js?v=c529031bd8"></script><script defer src="/js/series-ui.js?v=bba5d37298"></script><script defer src="/js/gold-market.js?v=4206c306ee"></script><script defer src="/js/public-ui.js?v=ddb392b59a"></script></head>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/public-ui.css?v=91551b03a6"><script defer src="/js/market.js"></script><script defer src="/js/market_extra.js"></script><script defer src="/js/market_position.js"></script><script defer src="/js/long_term.js"></script><script defer src="/js/industry_etf.js"></script><script defer src="/js/macro.js"></script><script defer src="/js/valuation.js"></script><script defer src="/js/rotation-report.js?v=c529031bd8"></script><script defer src="/js/series-ui.js?v=bba5d37298"></script><script defer src="/js/gold-market.js?v=4206c306ee"></script><script defer src="/js/public-ui.js?v=d2e4ef17c7"></script></head>
 <body><header class="topbar"><div class="topbar-row"><h1>公开市场看板</h1></div>
 <p>市场观测、长期追踪与金融危机时间线</p></header>
 <nav id="marketGroups" class="public-controls" aria-label="栏目分组"></nav><nav class="tabs" id="tabs" aria-label="栏目"><button class="tab active" type="button" data-s="s10">市场观测</button><button class="tab" type="button" data-s="s15">长期追踪</button><button class="tab" type="button" data-s="rotation">科技 vs 红利</button><button class="tab" type="button" data-s="signals">四大风向标</button><button class="tab" type="button" data-s="s11">减持公司</button><button class="tab" type="button" data-s="s12">行业 ETF</button><button class="tab" type="button" data-s="s16">宏观经济</button><button class="tab" type="button" data-s="s17">港美市场</button><button class="tab" type="button" data-s="s5">全市场好股票</button><button class="tab" type="button" data-s="s2">入场点 · 摘苹果</button><button class="tab" type="button" data-s="s3">底部区间</button><button class="tab" type="button" data-s="s13">大宗商品</button><button class="tab" type="button" data-s="gold">黄金行情</button><button class="tab" type="button" data-s="s7">财经电报</button><button class="tab" type="button" data-s="s0">大霄法则</button><button class="tab" type="button" data-s="canslim">CAN SLIM</button><button class="tab" type="button" data-s="jingshui">静水</button><button class="tab" type="button" data-s="soros">索罗斯</button><button class="tab" type="button" data-s="investment-clock">美林时钟</button><button class="tab" type="button" data-s="etf-dca">ETF定投</button><button class="tab" type="button" data-s="s9">救市进度</button></nav><main class="wrap">
@@ -820,7 +820,23 @@
 <p><strong>看一个假设。</strong>一家公司当前每股赚 2 元，股价 80 元，相当于 40 倍市盈率。一年后每股利润升到 2.5 元，盈利增长 25%。如果届时市场只愿给 25 倍，股价约为 62.5 元，比买入价低约 22%，未计分红。</p>
 <p class="note">原文见索罗斯的 <a href="https://www.opensocietyfoundations.org/uploads/2b96bb8c-e2e1-4d88-9eea-badf16d0a2b8/george-soros-financial-markets-transcript.pdf" target="_blank" rel="noopener">《金融市场》讲座</a>。估值数字用于演示买入价格如何影响回报。</p>
 </article></div></section>
-<section class="sect" id="investment-clock"><div class="card"><figure class="investment-clock">
+<section class="sect" id="investment-clock"><div class="card"><div class="cycle-now" aria-labelledby="cycle-heading">
+<div class="cycle-main"><h2 id="cycle-heading">中国经济阶段 <span>本站模型估计</span></h2>
+<div id="cycle-result" role="status">正在读取月度数据…</div>
+<p id="cycle-reason"></p><a href="#cycle-matrix">查看各阶段的资产对照 ↓</a></div>
+<div class="cycle-readings">
+<div><a id="cycle-pmi-source" href="https://www.stats.gov.cn/sj/zxfb/" target="_blank" rel="noopener">制造业 PMI ↗</a>
+<strong id="cycle-pmi">—</strong><span id="cycle-pmi-prev">荣枯线 50</span></div>
+<div><a id="cycle-cpi-source" href="https://www.stats.gov.cn/sj/zxfb/" target="_blank" rel="noopener">CPI 同比 ↗</a>
+<strong id="cycle-cpi">—</strong><span id="cycle-cpi-prev">居民消费价格</span></div>
+</div>
+<div class="cycle-foot"><span id="cycle-checked">数据按月公布，发布后自动更新</span>
+<details><summary>如何判断阶段？</summary>
+<p>用制造业 PMI 观察增长动能，用全国居民消费价格指数（CPI）同比涨幅与上月的差值观察通胀方向。取两项都已公布的最新月份。</p>
+<p>PMI 低于 50 时，CPI 同比涨幅扩大或降幅收窄归为滞胀期，持平或回落归为衰退期。PMI 达到或超过 50 时，若 CPI 同比上升，归为过热期。若持平或回落，按 PMI 达到或超过 50 的连续月数划分，1 至 2 个月为复苏初期，3 个月及以上为复苏后期。</p>
+<p>这是本站对美林时钟的简化应用。单月波动也可能改变结果。“衰退期”表示模型中的增长偏弱，不代表官方认定经济衰退。数据优先采用国家统计局公告，东方财富为备用来源。点击指标名可查原始数据。</p>
+</details></div></div>
+<figure class="investment-clock">
 <a href="/assets/merrill-lynch-investment-clock.png?v=faa67f2480" target="_blank" rel="noopener" aria-describedby="clock-open">
 <img src="/assets/merrill-lynch-investment-clock.png?v=faa67f2480" width="1122" height="1402" loading="lazy" alt="美林时钟。上方增长加快，下方增长放缓，左侧通胀回落，右侧通胀上升。从左下顺时针看，衰退期为宽货币、紧信用，代表资产为国债。复苏期为宽货币、宽信用，对应股票。过热期为紧货币、宽信用，对应大宗商品。滞胀期为紧货币、紧信用，对应现金。">
 </a>
@@ -829,10 +845,27 @@
 <p>先看上下，判断经济增长在加快还是放缓。再看左右，判断通胀在回落还是上升。</p>
 <p><strong>从衰退到复苏，信用有什么变化？</strong><br>从左下往左上看。银行资金成本已经下降，工厂起初缺订单，不愿借钱。订单回升后，更多企业开始贷款扩产，信用才逐渐转宽。</p>
 <p class="note">原版按增长和通胀划分阶段。图中另列国内常用的货币与信用组合，两者可能不同步。所列资产表示历史上相对占优的类别。</p>
-<p class="note">2026 年 12 月 14 日的中国经济研判偏向左下象限。此处保留当日判断，未随行情自动更新。</p>
 <p class="note"><a id="clock-open" href="/assets/merrill-lynch-investment-clock.png?v=faa67f2480" target="_blank" rel="noopener">查看大图</a> · <a href="https://ks3-cn-beijing.ksyun.com/attachment/114caaf9991619a15e81a0a4b590837f#page=5" target="_blank" rel="noopener">美林原始报告</a> · <a href="https://www.investor.org.cn/xxzx/tjzl/tjnrgmjytx/bk/kj/jyxl_3408/202302/P020230226729896343948.pdf#page=29" target="_blank" rel="noopener">货币信用对照</a></p>
 </figcaption>
 </figure>
+<div id="cycle-matrix">
+<div class="cycle-title"><h2 id="cycle-table-heading">结合美林时钟，什么时候适合买？</h2>
+<div><button type="button" id="cycle-copy">复制表格</button>
+<button type="button" id="cycle-expand" aria-haspopup="dialog">展开表格</button></div></div>
+<table class="cycle-table" aria-labelledby="cycle-table-heading">
+<thead><tr><th scope="col">经济阶段</th><th scope="col">股票</th><th scope="col">工业<span>大宗商品</span></th><th scope="col">黄金</th><th scope="col">国债</th></tr></thead>
+<tbody>
+<tr data-phase="recession"><th scope="row">衰退期</th><td>关注<span>低估机会</span></td><td>需求承压</td><td>关注</td><td><strong>重点关注</strong></td></tr>
+<tr data-phase="early"><th scope="row">复苏初期</th><td><strong>重点关注</strong></td><td>开始关注</td><td>视实际<span>利率而定</span></td><td>关注</td></tr>
+<tr data-phase="late"><th scope="row">复苏后期</th><td>关注</td><td><strong>重点关注</strong></td><td>视实际<span>利率而定</span></td><td>谨慎</td></tr>
+<tr data-phase="overheat"><th scope="row">过热期</th><td>注意估值</td><td><strong>重点关注</strong></td><td>关注</td><td>谨慎</td></tr>
+<tr data-phase="stagflation"><th scope="row">滞胀期</th><td>谨慎</td><td>品种分化</td><td><strong>重点关注</strong></td><td>谨慎</td></tr>
+</tbody></table>
+<p><strong>工业大宗商品</strong>比较理想的研究和布局阶段，是经济从衰退向复苏转变、工业需求开始恢复的时候。</p>
+<p class="cycle-note">表中把复苏期分成初期和后期。“重点关注”表示值得优先研究，实际买入还要看价格、风险和资金使用期限。</p>
+<dialog id="cycle-dialog" aria-label="经济阶段与资产对照"><form method="dialog"><button type="submit">关闭</button></form><div></div></dialog>
+</div>
+<h2 class="clock-assets-title">不同市场环境和资金需求下，重点研究哪些资产？</h2>
 <table class="framework-table clock-assets" aria-label="不同市场环境和资金需求下的资产参考">
 <thead><tr><th scope="col">市场环境或资金需求</th><th scope="col">重点研究的资产</th></tr></thead>
 <tbody>

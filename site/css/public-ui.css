@@ -127,10 +127,64 @@ button.tab {font-family:inherit;border:0;background:transparent;cursor:pointer;w
 .investment-clock figcaption p {margin:.85em 0 0}
 .investment-clock figcaption .note {font-size:14px;color:#526476}
 .investment-clock figcaption a {color:#194d77;text-underline-offset:3px}
-.clock-assets {display:table;table-layout:fixed;max-width:980px;margin:24px auto 0;font-size:14px;line-height:1.6}
+.cycle-now,#cycle-matrix {max-width:980px;margin:0 auto 30px;color:#263f54;font-size:14px;line-height:1.65}
+.cycle-now {display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:14px 24px;padding:18px 22px 12px;background:#f2f7fb;border:1px solid #d6e4ed;border-radius:10px;font-variant-numeric:tabular-nums}
+.cycle-now a {color:#22587a;text-underline-offset:3px;font-size:13px}
+#cycle-heading span {display:inline-block;font-size:12px;color:#51677d;margin-left:6px;font-weight:400}
+#cycle-result {font-weight:700;font-size:21px;line-height:1.5;color:#115d60}
+.cycle-now p {margin:4px 0 6px}
+.cycle-readings {display:grid;grid-template-columns:1fr 1fr;text-align:center;color:#526476;font-size:13px}
+.cycle-readings div {border-left:1px solid #d3e0eb}
+.cycle-readings strong {display:block;color:var(--navy);font-size:24px}
+.cycle-foot {border-top:1px solid #d6e4ed;padding-top:10px;grid-column:1/-1;font-size:13px;color:#526476}
+.cycle-foot details {margin:0}
+.cycle-foot summary {cursor:pointer;color:#194d77;font-weight:600}
+.cycle-lag {color:#915513}
+@media(min-width:781px){#cycle-checked {float:right}}
+#cycle-matrix {scroll-margin-top:115px;margin-top:28px;border-top:1px solid #d6e4ed;padding-top:22px}
+.cycle-title {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cycle-title h2 {margin:0;font-size:18px}
+#cycle-matrix button {border:1px solid #bfd2e1;border-radius:6px;padding:6px 10px;background:white;color:#214d70;cursor:pointer;font-size:13px}
+#cycle-matrix button:hover {background:#eef6fb}
+#cycle-matrix p {margin:12px 0 0}
+#cycle-matrix .cycle-note {font-size:13px;color:#526476;margin-top:4px}
+.cycle-table {display:table;table-layout:fixed;width:100%;font-size:15px;line-height:1.55}
+.cycle-table th,.cycle-table td {white-space:normal;position:static;vertical-align:middle;padding:13px 6px;border:1px solid #d6e1ea;text-align:center;text-wrap:balance}
+.cycle-table thead th {background:#23496b;color:white}
+.cycle-table tbody th {background:#f3f7fb;color:var(--navy)}
+.cycle-table strong {color:#115d60;font-weight:700}
+.cycle-table span {display:inline-block;max-width:100%}
+.cycle-table tr[aria-current] > * {background:#e1f5ef;border-color:#b5dad1}
+.cycle-table tr[aria-current] th {box-shadow:inset 4px 0 #197568;color:#105e53}
+.cycle-table tr[aria-current] th::after {content:"当前";display:inline-block;font-size:11px;background:#156e62;color:white;margin-left:7px;padding:1px 5px;border-radius:4px;vertical-align:middle}
+#cycle-dialog {border:0;border-radius:12px;padding:16px;width:min(1240px,96vw);color:inherit;max-height:92vh}
+#cycle-dialog::backdrop {background:#122b45a6}
+#cycle-dialog form {text-align:right;margin-bottom:10px}
+#cycle-dialog div {overflow-x:auto}
+#cycle-dialog table {min-width:780px;font-size:17px}
+#cycle-dialog th:first-child {position:sticky;left:0}
+#investment-clock .clock-assets-title {max-width:980px;margin:24px auto 10px;line-height:1.6}
+.clock-assets {display:table;table-layout:fixed;max-width:980px;margin:0 auto;font-size:14px;line-height:1.6}
 .clock-assets th,.clock-assets td {white-space:normal;padding:10px clamp(8px,1.5vw,16px)}
 .clock-assets th:first-child,.clock-assets td:first-child {width:54%;position:static;box-shadow:none}
-@media(max-width:780px){.investment-clock {grid-template-columns:minmax(0,1fr);max-width:500px;gap:22px}}
+@media(max-width:780px){
+  .investment-clock {grid-template-columns:minmax(0,1fr);max-width:500px;gap:22px}
+  .cycle-now {grid-template-columns:1fr;padding:14px;gap:12px;margin-bottom:20px}
+  .cycle-readings div:first-child {border-left:none}
+  .cycle-foot details {margin-top:5px}
+  .cycle-title h2 {font-size:16px}
+  .cycle-table {font-size:13px}
+  .cycle-table th,.cycle-table td {padding:10px 3px}
+  .cycle-table tr[aria-current] th::after {display:block;width:fit-content;margin:3px auto 0}
+}
+@media(max-width:540px){.cycle-title + .cycle-table span {display:block}}
+@media(max-width:450px){
+  .cycle-table th,.cycle-table td {padding:9px 2px}
+  .cycle-table th:nth-child(4) {width:23%}
+  .cycle-table th:nth-child(5) {width:17%}
+  .cycle-table td strong {display:inline-block;max-width:100%}
+}
+@media(max-width:350px){.cycle-table {font-size:12px}}
 .rotation-report {margin-top:2rem;border-top:1px solid #dce5eb;padding-top:1.1rem}
 .rotation-report section {margin-top:1.55rem}
 .rotation-report .table-scroll {overflow-x:auto;max-width:100%}
